@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f6f5c">
+  <title>Gym Assistant</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>Today's workout</h1>
+    <p id="status" role="status"></p>
+    <ol id="workout"></ol>
+  </main>
+  <template id="exercise-template">
+    <li class="exercise">
+      <h2 class="name"></h2>
+      <p class="target"></p>
+      <button type="button" class="log-set">Set done</button>
+      <p class="progress"></p>
+    </li>
+  </template>
+  <script src="app.js"></script>
+</body>
+</html>

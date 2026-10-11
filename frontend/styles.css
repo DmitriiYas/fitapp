@@ -1,0 +1,69 @@
+:root {
+  --accent: #1f6f5c;
+  --text: #1b1b1b;
+  --muted: #5c5c5c;
+  --surface: #f4f6f5;
+  --background: #ffffff;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: #5cc4a8;
+    --text: #eeeeee;
+    --muted: #a8a8a8;
+    --surface: #1e2422;
+    --background: #121514;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: var(--text);
+  background: var(--background);
+}
+
+main {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+#workout {
+  list-style: none;
+  padding: 0;
+}
+
+.exercise {
+  background: var(--surface);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.exercise h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.2rem;
+}
+
+.target,
+.progress {
+  margin: 0.25rem 0;
+  color: var(--muted);
+}
+
+.log-set {
+  width: 100%;
+  min-height: 3.5rem;
+  margin-top: 0.5rem;
+  border: none;
+  border-radius: 0.5rem;
+  font-size: 1.1rem;
+  color: #ffffff;
+  background: var(--accent);
+}
+
+.log-set:disabled {
+  opacity: 0.5;
+}
