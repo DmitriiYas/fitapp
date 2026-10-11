@@ -36,12 +36,12 @@ def parse(entries: list[dict]) -> dict[str, Exercise]:
             equivalents=tuple(entry['equivalents']),
         )
         if exercise.id in catalogue:
-            raise ValueError('duplicate exercise id %r' % exercise.id)
+            raise ValueError(f'duplicate exercise id {exercise.id!r}')
         catalogue[exercise.id] = exercise
     for exercise in catalogue.values():
         unknown = [other for other in exercise.equivalents if other not in catalogue]
         if unknown:
-            raise ValueError('%s lists unknown equivalents %s' % (exercise.id, unknown))
+            raise ValueError(f'{exercise.id} lists unknown equivalents {unknown}')
     return catalogue
 
 
