@@ -1,13 +1,25 @@
-# Dependencies
-node_modules/
+# Python
+__pycache__/
+*.py[cod]
 .venv/
 venv/
-__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node (if a frontend toolchain is added later)
+node_modules/
 
 # Build output
 dist/
 build/
+*.egg-info/
 *.log
+
+# Local database files
+*.db
+*.sqlite3
 
 # Local environment and secrets
 .env
