@@ -27,8 +27,10 @@ the Kanban board, version control and working stories.
    `KAN-15 Add health endpoint`, so Jira links the commit to the issue.
 4. Push and open a pull request on GitHub. Put the key in the PR title. Move the issue to
    **Review**.
-5. A teammate reviews the PR. CI must be green before merging.
-6. After the merge, move the issue to **Done** and delete the branch.
+5. A teammate (never the author) reviews the PR and approves it or requests changes with reasons.
+   CI must be green. The reviewer merges.
+6. After the merge, move the issue to **Done**. Never delete the merged branch: the course grades
+   merged branches.
 
 Never commit feature work straight to `main`: grading checks that every change sits on a branch
 tied to a Jira issue.
