@@ -21,7 +21,8 @@ Early development. The earlier prototype is kept on the `prototype` branch.
 
 ## Getting started
 
-Setup instructions arrive with the first code.
+The backend and how to run it: [backend/README.md](backend/README.md). The API:
+[docs/api.md](docs/api.md).
 
 ## How we work
 

@@ -17,6 +17,9 @@ phone browser (PWA)  ──HTTPS, /api──▶  backend (FastAPI)  ──▶  P
 - **Backend** (`backend/`): the JSON API, sign-up and login, and the rules that prepare each
   workout. The rules (planner, health questionnaire) are kept as plain Python with no web or
   database code, so they can be tested on their own.
+  Inside the backend, requests pass through layers that depend inward only: routes
+  (`app/api/`) → use cases (`app/accounts.py`) → repositories (`app/repositories.py`, the only
+  place with queries) → tables (`app/models.py`). See [backend/README.md](backend/README.md).
 - **Screening** (`backend/app/screening/`): the health questionnaire asked once at sign-up
   (questions in `data/health_questions.json`). A "yes" flags the user: conservative weights,
   advice to see a doctor and no supplement advice. It has no web or database code.
@@ -26,6 +29,6 @@ phone browser (PWA)  ──HTTPS, /api──▶  backend (FastAPI)  ──▶  P
 
 ## Running
 
-Locally, Docker Compose starts the backend and PostgreSQL; the frontend runs on the Vite dev
-server, which forwards `/api` to the backend. All settings come from environment variables,
-listed in `.env.example`. Hosting on Azure for Students comes later.
+Locally, Docker Compose (`backend/docker-compose.yml`) starts the backend and PostgreSQL; the
+frontend runs on the Vite dev server, which forwards `/api` to the backend. All settings come
+from environment variables, listed in `backend/.env.example`. Hosting on Azure for Students comes later.
