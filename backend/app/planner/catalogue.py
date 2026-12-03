@@ -1,80 +1,127 @@
-"""Exercise catalogue: the exercises the planner may choose from, loaded from a data file."""
-import dataclasses
+"""Exercise catalogue: the exercises the planner may plan, read from a bundled data file.
+
+The catalogue is data (FR-10.3): adding or changing an exercise is an edit of
+`data/exercises.json`, never of this module. Every entry is checked when the file is read, so a
+bad edit stops the server at the first load instead of producing a wrong workout later.
+"""
+
 import functools
 import json
-import pathlib
+from enum import StrEnum
+from pathlib import Path
 
-CATALOGUE_FILE = pathlib.Path(__file__).resolve().parent / 'data' / 'exercises.json'
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError, model_validator
 
-# The 13 muscle groups the planner tracks for volume and recovery.
-MUSCLE_GROUPS = frozenset({
-    'chest', 'lats', 'upper-back', 'quadriceps', 'hamstrings', 'glutes', 'calves',
-    'front-delts', 'side-delts', 'rear-delts', 'biceps', 'triceps', 'abs',
-})
+CATALOGUE_FILE = Path(__file__).resolve().parent / 'data' / 'exercises.json'
 
 
-@dataclasses.dataclass(frozen=True)
-class Exercise:
-    """One catalogue entry; `equivalents` are ids of exercises that can replace it."""
+class MuscleGroup(StrEnum):
+    """The 13 muscle groups the planner counts for weekly volume and recovery."""
 
-    id: str
-    name: str
-    equipment: str
-    primary_muscles: tuple[str, ...]
-    secondary_muscles: tuple[str, ...]
-    start_weight_kg: float
-    weight_step_kg: float
-    equivalents: tuple[str, ...]
+    CHEST = 'chest'
+    LATS = 'lats'
+    UPPER_BACK = 'upper-back'
+    QUADRICEPS = 'quadriceps'
+    HAMSTRINGS = 'hamstrings'
+    GLUTES = 'glutes'
+    CALVES = 'calves'
+    FRONT_DELTS = 'front-delts'
+    SIDE_DELTS = 'side-delts'
+    REAR_DELTS = 'rear-delts'
+    BICEPS = 'biceps'
+    TRICEPS = 'triceps'
+    ABS = 'abs'
 
 
-def parse(entries: list[dict]) -> dict[str, Exercise]:
-    """Build the catalogue keyed by id.
+class CatalogueError(ValueError):
+    """The catalogue data breaks a rule; the message names the exercise and the rule."""
 
-    Refused with ValueError: a duplicate id, an exercise without a primary muscle, a muscle that
-    is not one of MUSCLE_GROUPS, and an equivalent that is not in the catalogue or shares no
-    primary muscle with the exercise it replaces.
+
+class Exercise(BaseModel):
+    """One exercise. `equivalents` are ids of exercises that can replace it in the gym."""
+
+    model_config = ConfigDict(frozen=True, extra='forbid')
+
+    id: str = Field(min_length=1)
+    name: str = Field(min_length=1)
+    equipment: str = Field(min_length=1)
+    primary_muscles: frozenset[MuscleGroup] = Field(min_length=1)
+    secondary_muscles: frozenset[MuscleGroup] = frozenset()
+    start_weight_kg: float = Field(ge=0)
+    # Progression adds this step, so zero would never progress and a negative step would go down.
+    weight_step_kg: float = Field(gt=0)
+    equivalents: tuple[str, ...] = Field(min_length=1)
+
+    @model_validator(mode='after')
+    def _not_its_own_equivalent(self) -> 'Exercise':
+        if self.id in self.equivalents:
+            raise ValueError('an exercise cannot be its own equivalent')
+        return self
+
+
+_ENTRIES = TypeAdapter(list[Exercise])
+
+
+def parse(raw_entries: object) -> dict[str, Exercise]:
+    """Check the raw entries and return the catalogue keyed by exercise id.
+
+    Raises CatalogueError for a malformed entry, a duplicate id, an equivalent that is not in the
+    catalogue, or an equivalent that trains none of the same primary muscles.
     """
-    catalogue: dict[str, Exercise] = {}
-    for entry in entries:
-        exercise = Exercise(
-            id=entry['id'],
-            name=entry['name'],
-            equipment=entry['equipment'],
-            primary_muscles=tuple(entry['primary_muscles']),
-            secondary_muscles=tuple(entry['secondary_muscles']),
-            start_weight_kg=float(entry['start_weight_kg']),
-            weight_step_kg=float(entry['weight_step_kg']),
-            equivalents=tuple(entry['equivalents']),
-        )
-        _check_muscles(exercise)
-        if exercise.id in catalogue:
-            raise ValueError(f'duplicate exercise id {exercise.id!r}')
-        catalogue[exercise.id] = exercise
-    for exercise in catalogue.values():
+    exercises = _validate_entries(raw_entries)
+    catalogue = _index_by_id(exercises)
+    for exercise in exercises:
         _check_equivalents(exercise, catalogue)
     return catalogue
 
 
-def _check_muscles(exercise: Exercise) -> None:
-    """Refuse an exercise without a primary muscle or with a muscle outside MUSCLE_GROUPS."""
-    if not exercise.primary_muscles:
-        raise ValueError(f'{exercise.id} has no primary muscle')
-    unknown = sorted(set(exercise.primary_muscles + exercise.secondary_muscles) - MUSCLE_GROUPS)
-    if unknown:
-        raise ValueError(f'{exercise.id} lists unknown muscle groups {unknown}')
+@functools.cache
+def load() -> dict[str, Exercise]:
+    """The bundled catalogue, read and checked once per process."""
+    return parse(json.loads(CATALOGUE_FILE.read_text(encoding='utf-8')))
+
+
+def _validate_entries(raw_entries: object) -> list[Exercise]:
+    try:
+        return _ENTRIES.validate_python(raw_entries)
+    except ValidationError as error:
+        first = error.errors()[0]
+        raise CatalogueError(
+            f'{_describe_entry(raw_entries, first["loc"])}: {first["msg"]}'
+        ) from error
+
+
+def _describe_entry(raw_entries: object, location: tuple) -> str:
+    """Name the broken entry by its id when it has one, else by its position in the file."""
+    if not location or not isinstance(location[0], int):
+        return 'catalogue'
+    index = location[0]
+    entry = raw_entries[index] if isinstance(raw_entries, list) else None
+    entry_id = entry.get('id') if isinstance(entry, dict) else None
+    field = '.'.join(str(part) for part in location[1:])
+    name = f'exercise {entry_id!r}' if entry_id else f'entry {index}'
+    return f'{name}, field {field}' if field else name
+
+
+def _index_by_id(exercises: list[Exercise]) -> dict[str, Exercise]:
+    catalogue: dict[str, Exercise] = {}
+    for exercise in exercises:
+        if exercise.id in catalogue:
+            raise CatalogueError(f'exercise {exercise.id!r} appears twice')
+        catalogue[exercise.id] = exercise
+    return catalogue
 
 
 def _check_equivalents(exercise: Exercise, catalogue: dict[str, Exercise]) -> None:
-    """Refuse an equivalent missing from the catalogue or sharing no primary muscle."""
-    unknown = [other for other in exercise.equivalents if other not in catalogue]
-    if unknown:
-        raise ValueError(f'{exercise.id} lists unknown equivalents {unknown}')
-    for other_id in exercise.equivalents:
-        if not set(exercise.primary_muscles) & set(catalogue[other_id].primary_muscles):
-            raise ValueError(f'{exercise.id} and {other_id}: equivalent shares no primary muscle')
-
-
-@functools.cache
-def load() -> dict[str, Exercise]:
-    """The catalogue from the bundled data file, read once per process."""
-    return parse(json.loads(CATALOGUE_FILE.read_text(encoding='utf-8')))
+    for equivalent_id in exercise.equivalents:
+        equivalent = catalogue.get(equivalent_id)
+        if equivalent is None:
+            raise CatalogueError(
+                f'exercise {exercise.id!r} lists {equivalent_id!r} as an equivalent, '
+                'but no such exercise exists'
+            )
+        if not exercise.primary_muscles & equivalent.primary_muscles:
+            raise CatalogueError(
+                f'exercise {exercise.id!r} lists {equivalent_id!r} as an equivalent, '
+                'but they share no primary muscle'
+            )

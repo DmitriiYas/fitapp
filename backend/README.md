@@ -68,12 +68,14 @@ no code change is needed. Each entry has:
 
 - `id`, `name`, `equipment`
 - `primary_muscles` (at least one) and `secondary_muscles`, chosen from the 13 groups in
-  `MUSCLE_GROUPS` in `app/planner/catalogue.py`
+  `MuscleGroup` in `app/planner/catalogue.py`
 - `start_weight_kg` and `weight_step_kg`
 - `equivalents`: ids of exercises that can replace it, at least one, sharing a primary muscle
 
-Run the tests after an edit. They fail if an exercise has no equivalent, uses an unknown muscle
-group, or if one of the 13 groups has no exercise that trains it as a primary muscle.
+Run the tests after an edit. Reading the file refuses a missing or unknown field, an unknown
+muscle group, a weight step that is not positive, an exercise listed as its own equivalent and an
+equivalent that shares no primary muscle; the error names the exercise. The tests also fail if one
+of the 13 groups has no exercise that trains it as a primary muscle.
 
 ## Changing the schema
 
