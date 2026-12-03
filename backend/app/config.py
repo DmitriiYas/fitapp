@@ -16,7 +16,7 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file='.env', extra='ignore')
 
-    database_url: str = Field(description='SQLAlchemy URL, e.g. postgresql+psycopg://...')
+    database_url: str = Field(min_length=1, description='SQLAlchemy URL, postgresql+psycopg://...')
     session_cookie_name: str = 'session'
     session_lifetime_hours: int = Field(default=24 * 14, gt=0)
     # Browsers drop Secure cookies on plain http, except on localhost (not in Safari).

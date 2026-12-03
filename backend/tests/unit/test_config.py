@@ -14,6 +14,12 @@ def test_settings_require_a_database_url(monkeypatch):
         Settings(_env_file=None)
 
 
+def test_settings_refuse_an_empty_database_url(monkeypatch):
+    monkeypatch.setenv('DATABASE_URL', '')
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None)
+
+
 def test_settings_read_the_environment(monkeypatch):
     monkeypatch.setenv('DATABASE_URL', 'postgresql+psycopg://u@h/db')
     monkeypatch.setenv('SESSION_LIFETIME_HOURS', '2')
