@@ -17,6 +17,9 @@ phone browser (PWA)  ──HTTPS, /api──▶  backend (FastAPI)  ──▶  P
 - **Backend** (`backend/`): the JSON API, sign-up and login, and the rules that prepare each
   workout. The rules (planner, health questionnaire) are kept as plain Python with no web or
   database code, so they can be tested on their own.
+- **Screening** (`backend/app/screening/`): the health questionnaire asked once at sign-up
+  (questions in `data/health_questions.json`). A "yes" flags the user: conservative weights,
+  advice to see a doctor and no supplement advice. It has no web or database code.
 - **Database**: PostgreSQL. Tables change only through Alembic migrations.
 - **Language model**: an outside service used only to answer questions. It never changes the plan
   and receives no name, e-mail or other identifier (NFR12).
