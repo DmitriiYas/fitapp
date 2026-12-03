@@ -15,8 +15,8 @@ phone browser (PWA)  ──HTTPS, /api──▶  backend (FastAPI)  ──▶  P
   through `/api`. Sets recorded offline wait in IndexedDB and are sent when the connection
   returns.
 - **Backend** (`backend/`): the JSON API, sign-up and login, and the rules that prepare each
-  workout. The rules (planner, health questionnaire) are plain Python with no web or database
-  code, so they can be tested on their own.
+  workout. The rules (planner, health questionnaire) are kept as plain Python with no web or
+  database code, so they can be tested on their own.
 - **Database**: PostgreSQL. Tables change only through Alembic migrations.
 - **Language model**: an outside service used only to answer questions. It never changes the plan
   and receives no name, e-mail or other identifier (NFR12).

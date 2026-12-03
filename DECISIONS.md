@@ -48,8 +48,8 @@ Docker during development and later on a small Azure for Students server.
   to it through SQLAlchemy 2. Every change to the tables goes through an Alembic migration.
 - **Why:** the data is relational (users, exercises, sets, sessions), and offline sync needs
   unique keys so a set sent twice is stored once (FR-8.5). Using the same database in every
-  place means a migration that works on a laptop also works on the server. Azure for Students
-  offers managed PostgreSQL.
+  place means a migration that works on a laptop also works on the server. Azure has a managed
+  PostgreSQL service (Flexible Server) that the student credit can pay for.
 - **Alternatives:**
   - SQLite locally and PostgreSQL on the server: easier first run, but two kinds of SQL, and
     problems show up only after deploying.
@@ -63,7 +63,8 @@ Docker during development and later on a small Azure for Students server.
 - **Decision:** users register with e-mail and password (FR-1.1). Passwords are hashed with
   Argon2id. After login the server creates a session row and sends its random token in an
   `HttpOnly`, `Secure`, `SameSite=Lax` cookie. Logout or account deletion removes the session
-  row, which ends it at once.
+  row, which ends it at once. Login gives the same answer for an unknown e-mail and a wrong
+  password, so nobody can find out which e-mails have an account.
 - **Why:** NFR13 asks for a slow hash, and Argon2id is the current recommended one. A cookie the
   page's JavaScript cannot read is safer for health data than a token kept in browser storage.
   Keeping sessions in our own database keeps all personal data on servers we control, as the
@@ -84,7 +85,8 @@ Docker during development and later on a small Azure for Students server.
 - **Why:** the app has several screens with shared state (today's workout, character and stats,
   muscle-group display, food targets, later the drag-and-drop builder) and has to work without a
   connection. A component framework keeps that manageable for three people. TypeScript catches
-  mistakes in the data shared with the API. React has the most learning material.
+  mistakes in the data shared with the API. React is widely used, so help and examples are easy
+  to find.
 - **Alternatives:**
   - Plain HTML, CSS and JavaScript: no build step and fine for one page, but offline sync and
     many screens get messy without structure.
@@ -116,6 +118,9 @@ Docker during development and later on a small Azure for Students server.
 - **Why:** NFR8 asks for automated end-to-end tests on Chrome, Safari and Firefox, and NFR2 and
   NFR7 (taps per set, offline sync) are easiest to prove with browser tests. Playwright covers all
   three engines from one test suite.
+- **Dependencies:** every library is pinned to an exact version (`==` in Python, exact versions
+  in `package.json` with a committed lock file), so all laptops and CI install the same thing.
+  A library beyond the ones named here is agreed with the team before it is added.
 - **Alternatives:** Cypress (its WebKit support is still experimental); Selenium (slower to write and run).
 
 ### Still open, for later issues
