@@ -15,8 +15,8 @@ phone browser (PWA)  ──HTTPS, /api──▶  backend (FastAPI)  ──▶  P
   through `/api`. Sets recorded offline wait in IndexedDB and are sent when the connection
   returns.
 - **Backend** (`backend/`): the JSON API, sign-up and login, and the rules that prepare each
-  workout. The rules (planner, health questionnaire) are plain Python with no web or database
-  code, so they can be tested on their own.
+  workout. The rules (planner, health questionnaire) are kept as plain Python with no web or
+  database code, so they can be tested on their own.
   Inside the backend, requests pass through layers that depend inward only: routes
   (`app/api/`) → use cases (`app/accounts.py`) → repositories (`app/repositories.py`, the only
   place with queries) → tables (`app/models.py`). See [backend/README.md](backend/README.md).
