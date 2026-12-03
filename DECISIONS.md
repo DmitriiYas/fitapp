@@ -10,7 +10,8 @@ refinement. Change anything the team disagrees with, then mark each entry as agr
 KAN-15 (server API, sign-up and login, database) only needs entries 2, 3, 4 and 6 to start.
 The frontend (entry 5) can be voted on separately without holding up the backend.
 
-The requirements behind these choices are in the Statement of Work: a web app for phone
+The requirements behind these choices are in the Statement of Work (Confluence, space SD,
+page "Statement of Work"; the FR and NFR numbers below refer to it): a web app for phone
 browsers that works offline in the gym and syncs later (FR-8.3 to FR-8.5, NFR7), runs on Chrome,
 Safari and Firefox (NFR8), keeps health data private (NFR13, KVKK and GDPR), runs locally in
 Docker during development and later on a small Azure for Students server.
@@ -30,9 +31,8 @@ Docker during development and later on a small Azure for Students server.
 
 - **Date:** 2026-12-03 (proposed)
 - **Decision:** Python 3.14 and FastAPI for the server.
-- **Why:** the code already on its way to `main` is Python: the CI from KAN-21 runs Python 3.14
-  with pytest and ruff, and the exercise catalogue (KAN-42) and the health questionnaire
-  (KAN-60) are written in Python. FastAPI checks request data for us, produces API docs at
+- **Why:** Python is already set up: the CI on `main` from KAN-21 runs Python 3.14 with pytest
+  and ruff, and the health questionnaire in PR #7 (KAN-60) is plain Python. FastAPI checks request data for us, produces API docs at
   `/docs` that the frontend side can read, and is quick to learn.
 - **Alternatives:**
   - Django with Django REST Framework: more built in (admin pages, users), but heavier and with
@@ -120,7 +120,9 @@ Docker during development and later on a small Azure for Students server.
   three engines from one test suite.
 - **Dependencies:** every library is pinned to an exact version (`==` in Python, exact versions
   in `package.json` with a committed lock file), so all laptops and CI install the same thing.
-  A library beyond the ones named here is agreed with the team before it is added.
+  A library beyond the ones named here is agreed with the team before it is added. All the
+  libraries named here are free, open source under permissive licences (MIT, Apache 2.0 or the
+  PostgreSQL licence) and actively maintained.
 - **Alternatives:** Cypress (its WebKit support is still experimental); Selenium (slower to write and run).
 
 ### Still open, for later issues
