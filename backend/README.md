@@ -1,0 +1,71 @@
+# Backend
+
+FastAPI server with PostgreSQL. What the API offers: [docs/api.md](../docs/api.md), or
+`/api/docs` while it runs. Why this stack: [DECISIONS.md](../DECISIONS.md).
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `app/config.py` | All settings, read from environment variables or `.env` |
+| `app/models.py` | Database tables (SQLAlchemy) |
+| `app/repositories.py` | All queries on those tables |
+| `app/accounts.py` | Account use cases: register, log in, log out, change e-mail |
+| `app/security.py` | Password hashing and session tokens |
+| `app/schemas.py` | Request and response bodies |
+| `app/api/` | Routes and the logged-in-user dependency |
+| `migrations/` | Alembic migrations, the only way the schema changes |
+| `tests/unit/` | Tests without a database |
+| `tests/integration/` | Tests through the HTTP API against PostgreSQL |
+
+## Run with Docker
+
+```bash
+cd backend
+cp .env.example .env        # then change the password
+docker compose up --build
+```
+
+The API is on <http://localhost:8000/api/docs>. The backend container applies migrations on
+start. For local http testing set `SESSION_COOKIE_SECURE=false` in `.env`.
+
+## Run without Docker
+
+Needs Python 3.14 and a PostgreSQL server; `DATABASE_URL` in `.env` must point at it.
+
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate     # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
+alembic upgrade head
+uvicorn app.main:app --reload
+```
+
+## Tests and lint
+
+```bash
+ruff check .
+pytest
+```
+
+Integration tests run only when `TEST_DATABASE_URL` points at a database meant for tests: they
+**drop every table in it** before running. With the Compose database running:
+
+```bash
+docker compose exec db createdb -U fitapp fitapp_test     # once
+export TEST_DATABASE_URL=postgresql+psycopg://fitapp:<password>@localhost:5432/fitapp_test
+pytest
+```
+
+Without it they are skipped locally; in CI they always run (CI provides PostgreSQL).
+
+## Changing the schema
+
+Edit `app/models.py`, then generate and review a migration:
+
+```bash
+alembic revision --autogenerate -m "what changed"
+```
+
+A test fails when the models and the migrations disagree.

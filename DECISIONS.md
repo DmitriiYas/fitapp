@@ -118,6 +118,23 @@ Docker during development and later on a small Azure for Students server.
   three engines from one test suite.
 - **Alternatives:** Cypress (its WebKit support is still experimental); Selenium (slower to write and run).
 
+### 8. Details of sign-up and sessions (KAN-15)
+
+- **Date:** 2026-12-03 (proposed, with entry 4)
+- **Decision:** sign-up asks for the date of birth and refuses anyone under
+  `MINIMUM_AGE_YEARS` (16, FR-1.5). The cookie token is 32 random bytes; the `sessions` table
+  stores only its SHA-256 hash. E-mails are stored in lower case and are unique. Sign-up does
+  not log in; the app calls login next. The API docs live at `/api/docs`, so they are reachable
+  through the same `/api` forwarding as the rest of the API.
+- **Why:** FR-1.5 cannot be checked without an age. A hashed token means a leaked database
+  copy cannot be used to log in as anyone. Lower-case e-mails stop `Ada@` and `ada@` becoming
+  two accounts.
+- **Alternatives:** a "16 or older" checkbox instead of a birth date (less personal data, but
+  nothing to check, and the planner may need the age later); storing the token as is (simpler,
+  but a database leak would hand out live sessions). Sign-up answers `409` for a taken e-mail,
+  which tells anyone that the address has an account; login does not. Accepted, as a sign-up form
+  that hid it would need e-mail confirmation first, which is not in scope yet.
+
 ### Still open, for later issues
 
 These do not block KAN-15 and are better decided when their feature starts:
