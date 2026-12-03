@@ -21,7 +21,6 @@ class Settings(BaseSettings):
     session_lifetime_hours: int = Field(default=24 * 14, gt=0)
     # Browsers drop Secure cookies on plain http, except on localhost (not in Safari).
     session_cookie_secure: bool = True
-    minimum_age_years: int = Field(default=16, ge=0)
 
     @property
     def session_lifetime(self) -> timedelta:

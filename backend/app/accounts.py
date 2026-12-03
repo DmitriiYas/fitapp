@@ -3,7 +3,7 @@
 Plain application logic: it raises the errors below and leaves HTTP to the API layer.
 """
 
-from datetime import date, datetime
+from datetime import datetime
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -23,10 +23,6 @@ class EmailAlreadyRegistered(Exception):
     """Another account already uses this e-mail."""
 
 
-class TooYoungToRegister(Exception):
-    """The user is younger than the configured minimum age (FR-1.5)."""
-
-
 class InvalidCredentials(Exception):
     """Unknown e-mail or wrong password; deliberately not told apart."""
 
@@ -34,12 +30,6 @@ class InvalidCredentials(Exception):
 def normalize_email(email: str) -> str:
     """Return the form e-mails are stored and compared in."""
     return email.strip().lower()
-
-
-def age_on(birth_date: date, today: date) -> int:
-    """Return full years between `birth_date` and `today` (negative for a future date)."""
-    had_birthday = (today.month, today.day) >= (birth_date.month, birth_date.day)
-    return today.year - birth_date.year - (0 if had_birthday else 1)
 
 
 class AccountService:
@@ -51,15 +41,9 @@ class AccountService:
         self._users = UserRepository(db)
         self._sessions = SessionRepository(db)
 
-    def register(self, *, email: str, password: str, birth_date: date, today: date) -> User:
+    def register(self, *, email: str, password: str) -> User:
         """Create an account and return it. Does not log the user in."""
-        if age_on(birth_date, today) < self._settings.minimum_age_years:
-            raise TooYoungToRegister
-        user = User(
-            email=normalize_email(email),
-            password_hash=hash_password(password),
-            birth_date=birth_date,
-        )
+        user = User(email=normalize_email(email), password_hash=hash_password(password))
         self._users.add(user)
         self._commit_checking_email()
         return user

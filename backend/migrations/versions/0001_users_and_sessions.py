@@ -22,7 +22,6 @@ def upgrade() -> None:
         sa.Column('id', sa.BigInteger(), primary_key=True),
         sa.Column('email', sa.String(320), nullable=False),
         sa.Column('password_hash', sa.String(255), nullable=False),
-        sa.Column('birth_date', sa.Date(), nullable=False),
         sa.Column(
             'created_at', sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False
         ),

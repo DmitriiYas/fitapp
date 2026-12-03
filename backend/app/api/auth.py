@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 from fastapi import APIRouter, HTTPException, Response, status
 
-from app.accounts import EmailAlreadyRegistered, InvalidCredentials, TooYoungToRegister
+from app.accounts import EmailAlreadyRegistered, InvalidCredentials
 from app.api.dependencies import AccountServiceDep, SessionTokenDep, SettingsDep
 from app.config import Settings
 from app.schemas import ErrorResponse, LoginRequest, RegisterRequest, UserResponse
@@ -17,24 +17,17 @@ router = APIRouter(prefix='/auth', tags=['auth'])
     status_code=status.HTTP_201_CREATED,
     responses={
         status.HTTP_409_CONFLICT: {'model': ErrorResponse, 'description': 'E-mail taken'},
-        status.HTTP_422_UNPROCESSABLE_CONTENT: {'description': 'Invalid form or under age'},
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {
+            'description': 'Invalid form, or the age confirmation is not true'
+        },
     },
 )
 def register(body: RegisterRequest, accounts: AccountServiceDep) -> UserResponse:
     """Create an account. The user logs in separately afterwards."""
     try:
-        user = accounts.register(
-            email=body.email,
-            password=body.password,
-            birth_date=body.birth_date,
-            today=datetime.now(UTC).date(),
-        )
+        user = accounts.register(email=body.email, password=body.password)
     except EmailAlreadyRegistered as error:
         raise HTTPException(status.HTTP_409_CONFLICT, 'E-mail already registered.') from error
-    except TooYoungToRegister as error:
-        raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_CONTENT, 'You must be at least the minimum age.'
-        ) from error
     return UserResponse.model_validate(user)
 
 

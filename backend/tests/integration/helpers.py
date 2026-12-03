@@ -2,13 +2,12 @@
 
 from fastapi.testclient import TestClient
 
-ADULT_BIRTH_DATE = '1990-05-17'
 PASSWORD = 'correct horse battery'
 
 
 def register(client: TestClient, email: str, **overrides):
     """POST a sign-up form with valid defaults; `overrides` replace fields."""
-    body = {'email': email, 'password': PASSWORD, 'birth_date': ADULT_BIRTH_DATE} | overrides
+    body = {'email': email, 'password': PASSWORD, 'confirms_age_16_or_older': True} | overrides
     return client.post('/api/auth/register', json=body)
 
 

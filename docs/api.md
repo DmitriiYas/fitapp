@@ -18,7 +18,7 @@ Passwords are stored as Argon2id hashes, never in plain text.
 
 | Method and path | Needs login | Request body | Success | Errors |
 |---|---|---|---|---|
-| `POST /api/auth/register` | no | `RegisterRequest` | `201` `UserResponse` | `409` e-mail taken, `422` invalid or under 16 |
+| `POST /api/auth/register` | no | `RegisterRequest` | `201` `UserResponse` | `409` e-mail taken, `422` invalid or age not confirmed |
 | `POST /api/auth/login` | no | `LoginRequest` | `204`, sets the cookie | `401` wrong e-mail or password, `422` invalid |
 | `POST /api/auth/logout` | no | none | `204`, clears the cookie | none |
 | `GET /api/users/me` | yes | none | `200` `UserResponse` | `401` |
@@ -30,12 +30,15 @@ way to ask for someone else's data.
 ## Shapes
 
 ```text
-RegisterRequest  { email: string (e-mail), password: string (8-128 chars), birth_date: "YYYY-MM-DD" }
+RegisterRequest  { email: string (e-mail), password: string (8-128 chars), confirms_age_16_or_older: true }
 LoginRequest     { email: string (e-mail), password: string }
 UpdateMeRequest  { email: string (e-mail) }
-UserResponse     { id: integer, email: string, birth_date: "YYYY-MM-DD", created_at: ISO 8601 date-time }
+UserResponse     { id: integer, email: string, created_at: ISO 8601 date-time }
 ErrorResponse    { detail: string }
 ```
+
+`confirms_age_16_or_older` is the "I am 16 or older" checkbox (FR-1.5); anything other than
+`true` is refused. No birth date is collected.
 
 E-mails are compared ignoring upper and lower case and stored in lower case. Validation errors
 (`422` from FastAPI itself) have `detail` as a list describing each wrong field.
@@ -45,7 +48,7 @@ E-mails are compared ignoring upper and lower case and stored in lower case. Val
 ```bash
 curl -i -c cookies.txt -X POST http://localhost:8000/api/auth/register \
   -H 'content-type: application/json' \
-  -d '{"email": "ada@example.com", "password": "a long passphrase", "birth_date": "1990-05-17"}'
+  -d '{"email": "ada@example.com", "password": "a long passphrase", "confirms_age_16_or_older": true}'
 curl -i -c cookies.txt -X POST http://localhost:8000/api/auth/login \
   -H 'content-type: application/json' \
   -d '{"email": "ada@example.com", "password": "a long passphrase"}'

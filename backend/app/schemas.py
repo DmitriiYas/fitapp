@@ -1,6 +1,7 @@
 """Request and response bodies of the JSON API."""
 
-from datetime import date, datetime
+from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
@@ -20,7 +21,10 @@ class RegisterRequest(RequestBody):
 
     email: EmailStr
     password: str = Field(min_length=PASSWORD_MIN_LENGTH, max_length=PASSWORD_MAX_LENGTH)
-    birth_date: date = Field(description='Used to refuse users under the minimum age.')
+    # FR-1.5: only people aged 16 or older may register. No birth date is collected or stored.
+    confirms_age_16_or_older: Literal[True] = Field(
+        description='Must be true: the user confirms being 16 or older.'
+    )
 
 
 class LoginRequest(RequestBody):
@@ -43,7 +47,6 @@ class UserResponse(BaseModel):
 
     id: int
     email: str
-    birth_date: date
     created_at: datetime
 
 

@@ -2,6 +2,7 @@
 
 from datetime import UTC, datetime, timedelta
 
+import pytest
 from sqlalchemy import func, select, update
 
 from app.models import LoginSession, User
@@ -15,8 +16,7 @@ def test_register_returns_the_account_without_password(client):
     assert response.status_code == 201
     body = response.json()
     assert body['email'] == 'ada@example.com'
-    assert body['birth_date'] == '1990-05-17'
-    assert set(body) == {'id', 'email', 'birth_date', 'created_at'}
+    assert set(body) == {'id', 'email', 'created_at'}
 
 
 def test_register_stores_only_an_argon2id_hash(client, db_session_factory):
@@ -36,25 +36,17 @@ def test_register_refuses_an_e_mail_already_used_in_any_case(client):
     assert response.status_code == 409
 
 
-def test_register_refuses_users_under_the_minimum_age(client):
-    today = datetime.now(UTC).date()
-    fifteen = today.replace(year=today.year - 16) + timedelta(days=1)
-
-    response = register(client, 'young@example.com', birth_date=fifteen.isoformat())
+@pytest.mark.parametrize('confirmation', [False, None, 'yes'])
+def test_register_refuses_without_the_age_confirmation(client, confirmation):
+    response = register(client, 'young@example.com', confirms_age_16_or_older=confirmation)
 
     assert response.status_code == 422
 
 
-def test_register_accepts_a_user_turning_sixteen_today(client):
-    today = datetime.now(UTC).date()
-    # Feb 29 has no counterpart 16 years earlier; the test is about the boundary, not leap days.
-    if (today.month, today.day) == (2, 29):
-        today -= timedelta(days=1)
-    sixteen = today.replace(year=today.year - 16)
+def test_register_refuses_when_the_age_confirmation_is_missing(client):
+    body = {'email': 'young@example.com', 'password': PASSWORD}
 
-    response = register(client, 'sixteen@example.com', birth_date=sixteen.isoformat())
-
-    assert response.status_code == 201
+    assert client.post('/api/auth/register', json=body).status_code == 422
 
 
 def test_register_refuses_unknown_fields(client):
