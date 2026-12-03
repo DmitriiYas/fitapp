@@ -1,0 +1,232 @@
+[
+  {
+    "id": "leg-press",
+    "name": "Leg press",
+    "equipment": "machine",
+    "primary_muscles": ["quadriceps", "glutes"],
+    "secondary_muscles": ["hamstrings"],
+    "start_weight_kg": 40,
+    "weight_step_kg": 5,
+    "equivalents": ["goblet-squat"]
+  },
+  {
+    "id": "goblet-squat",
+    "name": "Goblet squat",
+    "equipment": "dumbbell",
+    "primary_muscles": ["quadriceps", "glutes"],
+    "secondary_muscles": ["abs"],
+    "start_weight_kg": 8,
+    "weight_step_kg": 2,
+    "equivalents": ["leg-press"]
+  },
+  {
+    "id": "chest-press",
+    "name": "Chest press machine",
+    "equipment": "machine",
+    "primary_muscles": ["chest"],
+    "secondary_muscles": ["front-delts", "triceps"],
+    "start_weight_kg": 20,
+    "weight_step_kg": 5,
+    "equivalents": ["dumbbell-bench-press"]
+  },
+  {
+    "id": "dumbbell-bench-press",
+    "name": "Dumbbell bench press",
+    "equipment": "dumbbell",
+    "primary_muscles": ["chest"],
+    "secondary_muscles": ["front-delts", "triceps"],
+    "start_weight_kg": 8,
+    "weight_step_kg": 2,
+    "equivalents": ["chest-press"]
+  },
+  {
+    "id": "lat-pulldown",
+    "name": "Lat pulldown",
+    "equipment": "cable",
+    "primary_muscles": ["lats"],
+    "secondary_muscles": ["biceps", "upper-back"],
+    "start_weight_kg": 25,
+    "weight_step_kg": 5,
+    "equivalents": ["seated-cable-row"]
+  },
+  {
+    "id": "seated-cable-row",
+    "name": "Seated cable row",
+    "equipment": "cable",
+    "primary_muscles": ["upper-back", "lats"],
+    "secondary_muscles": ["biceps"],
+    "start_weight_kg": 25,
+    "weight_step_kg": 5,
+    "equivalents": ["lat-pulldown"]
+  },
+  {
+    "id": "leg-extension",
+    "name": "Leg extension",
+    "equipment": "machine",
+    "primary_muscles": ["quadriceps"],
+    "secondary_muscles": [],
+    "start_weight_kg": 20,
+    "weight_step_kg": 5,
+    "equivalents": ["goblet-squat"]
+  },
+  {
+    "id": "romanian-deadlift",
+    "name": "Dumbbell Romanian deadlift",
+    "equipment": "dumbbell",
+    "primary_muscles": ["hamstrings", "glutes"],
+    "secondary_muscles": [],
+    "start_weight_kg": 8,
+    "weight_step_kg": 2,
+    "equivalents": ["lying-leg-curl"]
+  },
+  {
+    "id": "lying-leg-curl",
+    "name": "Lying leg curl",
+    "equipment": "machine",
+    "primary_muscles": ["hamstrings"],
+    "secondary_muscles": ["calves"],
+    "start_weight_kg": 15,
+    "weight_step_kg": 5,
+    "equivalents": ["romanian-deadlift"]
+  },
+  {
+    "id": "standing-calf-raise",
+    "name": "Standing calf raise machine",
+    "equipment": "machine",
+    "primary_muscles": ["calves"],
+    "secondary_muscles": [],
+    "start_weight_kg": 30,
+    "weight_step_kg": 5,
+    "equivalents": ["seated-calf-raise"]
+  },
+  {
+    "id": "seated-calf-raise",
+    "name": "Seated calf raise",
+    "equipment": "machine",
+    "primary_muscles": ["calves"],
+    "secondary_muscles": [],
+    "start_weight_kg": 20,
+    "weight_step_kg": 5,
+    "equivalents": ["standing-calf-raise"]
+  },
+  {
+    "id": "shoulder-press-machine",
+    "name": "Shoulder press machine",
+    "equipment": "machine",
+    "primary_muscles": ["front-delts"],
+    "secondary_muscles": ["side-delts", "triceps"],
+    "start_weight_kg": 15,
+    "weight_step_kg": 5,
+    "equivalents": ["dumbbell-shoulder-press"]
+  },
+  {
+    "id": "dumbbell-shoulder-press",
+    "name": "Dumbbell shoulder press",
+    "equipment": "dumbbell",
+    "primary_muscles": ["front-delts"],
+    "secondary_muscles": ["side-delts", "triceps"],
+    "start_weight_kg": 6,
+    "weight_step_kg": 2,
+    "equivalents": ["shoulder-press-machine"]
+  },
+  {
+    "id": "lateral-raise",
+    "name": "Dumbbell lateral raise",
+    "equipment": "dumbbell",
+    "primary_muscles": ["side-delts"],
+    "secondary_muscles": [],
+    "start_weight_kg": 4,
+    "weight_step_kg": 1,
+    "equivalents": ["cable-lateral-raise"]
+  },
+  {
+    "id": "cable-lateral-raise",
+    "name": "Cable lateral raise",
+    "equipment": "cable",
+    "primary_muscles": ["side-delts"],
+    "secondary_muscles": [],
+    "start_weight_kg": 5,
+    "weight_step_kg": 2.5,
+    "equivalents": ["lateral-raise"]
+  },
+  {
+    "id": "reverse-pec-deck",
+    "name": "Reverse pec deck",
+    "equipment": "machine",
+    "primary_muscles": ["rear-delts"],
+    "secondary_muscles": ["upper-back"],
+    "start_weight_kg": 15,
+    "weight_step_kg": 5,
+    "equivalents": ["face-pull"]
+  },
+  {
+    "id": "face-pull",
+    "name": "Cable face pull",
+    "equipment": "cable",
+    "primary_muscles": ["rear-delts"],
+    "secondary_muscles": ["upper-back"],
+    "start_weight_kg": 15,
+    "weight_step_kg": 2.5,
+    "equivalents": ["reverse-pec-deck"]
+  },
+  {
+    "id": "dumbbell-curl",
+    "name": "Dumbbell biceps curl",
+    "equipment": "dumbbell",
+    "primary_muscles": ["biceps"],
+    "secondary_muscles": [],
+    "start_weight_kg": 6,
+    "weight_step_kg": 2,
+    "equivalents": ["cable-curl"]
+  },
+  {
+    "id": "cable-curl",
+    "name": "Cable biceps curl",
+    "equipment": "cable",
+    "primary_muscles": ["biceps"],
+    "secondary_muscles": [],
+    "start_weight_kg": 10,
+    "weight_step_kg": 2.5,
+    "equivalents": ["dumbbell-curl"]
+  },
+  {
+    "id": "triceps-pushdown",
+    "name": "Cable triceps pushdown",
+    "equipment": "cable",
+    "primary_muscles": ["triceps"],
+    "secondary_muscles": [],
+    "start_weight_kg": 15,
+    "weight_step_kg": 2.5,
+    "equivalents": ["overhead-triceps-extension"]
+  },
+  {
+    "id": "overhead-triceps-extension",
+    "name": "Dumbbell overhead triceps extension",
+    "equipment": "dumbbell",
+    "primary_muscles": ["triceps"],
+    "secondary_muscles": [],
+    "start_weight_kg": 6,
+    "weight_step_kg": 2,
+    "equivalents": ["triceps-pushdown"]
+  },
+  {
+    "id": "ab-crunch-machine",
+    "name": "Ab crunch machine",
+    "equipment": "machine",
+    "primary_muscles": ["abs"],
+    "secondary_muscles": [],
+    "start_weight_kg": 15,
+    "weight_step_kg": 5,
+    "equivalents": ["cable-crunch"]
+  },
+  {
+    "id": "cable-crunch",
+    "name": "Kneeling cable crunch",
+    "equipment": "cable",
+    "primary_muscles": ["abs"],
+    "secondary_muscles": [],
+    "start_weight_kg": 15,
+    "weight_step_kg": 2.5,
+    "equivalents": ["ab-crunch-machine"]
+  }
+]

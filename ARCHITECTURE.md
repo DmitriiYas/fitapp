@@ -20,6 +20,10 @@ phone browser (PWA)  ──HTTPS, /api──▶  backend (FastAPI)  ──▶  P
   Inside the backend, requests pass through layers that depend inward only: routes
   (`app/api/`) → use cases (`app/accounts.py`) → repositories (`app/repositories.py`, the only
   place with queries) → tables (`app/models.py`). See [backend/README.md](backend/README.md).
+- **Planner** (`backend/app/planner/`): the exercise catalogue (`data/exercises.json`), with each
+  exercise's primary and secondary muscles from 13 groups and its equivalents for substitution.
+  Loading it refuses unknown muscle groups and equivalents that share no primary muscle. It has
+  no web or database code.
 - **Screening** (`backend/app/screening/`): the health questionnaire asked once at sign-up
   (questions in `data/health_questions.json`). A "yes" flags the user: conservative weights,
   advice to see a doctor and no supplement advice. It has no web or database code.
