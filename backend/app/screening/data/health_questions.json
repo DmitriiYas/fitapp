@@ -1,0 +1,12 @@
+{
+  "doctor_advice": "One or more of your answers means you should talk to a doctor before you start training. Until then, FitApp keeps your weights conservative.",
+  "questions": [
+    {"id": "heart-or-blood-pressure", "text": "Has a doctor ever told you that you have a heart condition or high blood pressure?"},
+    {"id": "chest-pain", "text": "Do you feel pain in your chest at rest, in daily life or when you are physically active?"},
+    {"id": "dizziness-or-fainting", "text": "In the last 12 months, have you lost your balance because of dizziness, or lost consciousness?"},
+    {"id": "chronic-condition", "text": "Has a doctor diagnosed you with any other long-term medical condition?"},
+    {"id": "chronic-medication", "text": "Do you take prescribed medicine for a long-term medical condition?"},
+    {"id": "bone-or-joint-problem", "text": "Do you have a bone, joint or muscle problem that could get worse if you train more?"},
+    {"id": "supervised-activity-only", "text": "Has a doctor said you should only exercise under medical supervision?"}
+  ]
+}
