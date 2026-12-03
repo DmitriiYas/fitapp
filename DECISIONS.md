@@ -1,3 +1,131 @@
 # Decisions
 
 Record each significant decision as: date, decision, why, alternatives considered.
+
+## Tech stack, first draft (KAN-80)
+
+**Status: proposed, not agreed yet.** This is a starting point for the team vote in the Sprint 5
+refinement. Change anything the team disagrees with, then mark each entry as agreed.
+
+KAN-15 (server API, sign-up and login, database) only needs entries 2, 3, 4 and 6 to start.
+The frontend (entry 5) can be voted on separately without holding up the backend.
+
+The requirements behind these choices are in the Statement of Work: a web app for phone
+browsers that works offline in the gym and syncs later (FR-8.3 to FR-8.5, NFR7), runs on Chrome,
+Safari and Firefox (NFR8), keeps health data private (NFR13, KVKK and GDPR), runs locally in
+Docker during development and later on a small Azure for Students server.
+
+### 1. One web app, one server, one database
+
+- **Date:** 2026-12-03 (proposed)
+- **Decision:** the app is a single installable web app (PWA) for phone browsers, talking to a
+  single backend over a JSON API under `/api`. One backend codebase, one database. No
+  microservices.
+- **Why:** this is the shape the Statement of Work already describes. A team of three gets the
+  most done with one deployable server, and the course only needs it to serve a pilot.
+- **Alternatives:** a native Android/iOS app (only an optimistic goal in the SoW, much more
+  work); splitting the backend into several services (no benefit at pilot size, more to run).
+
+### 2. Backend: Python with FastAPI
+
+- **Date:** 2026-12-03 (proposed)
+- **Decision:** Python 3.14 and FastAPI for the server.
+- **Why:** the code already on its way to `main` is Python: the CI from KAN-21 runs Python 3.14
+  with pytest and ruff, and the exercise catalogue (KAN-42) and the health questionnaire
+  (KAN-60) are written in Python. FastAPI checks request data for us, produces API docs at
+  `/docs` that the frontend side can read, and is quick to learn.
+- **Alternatives:**
+  - Django with Django REST Framework: more built in (admin pages, users), but heavier and with
+    its own way of doing everything; the admin could help content management later.
+  - Node.js (Express or NestJS): one language for the whole app, but the work done so far would
+    have to be rewritten.
+  - Java with Spring Boot: well known from courses, but far more setup for the same result.
+
+### 3. Database: PostgreSQL, through SQLAlchemy and Alembic
+
+- **Date:** 2026-12-03 (proposed)
+- **Decision:** PostgreSQL everywhere: locally in Docker, in CI and on the server. The code talks
+  to it through SQLAlchemy 2. Every change to the tables goes through an Alembic migration.
+- **Why:** the data is relational (users, exercises, sets, sessions), and offline sync needs
+  unique keys so a set sent twice is stored once (FR-8.5). Using the same database in every
+  place means a migration that works on a laptop also works on the server. Azure for Students
+  offers managed PostgreSQL.
+- **Alternatives:**
+  - SQLite locally and PostgreSQL on the server: easier first run, but two kinds of SQL, and
+    problems show up only after deploying.
+  - MongoDB: no fixed schema, but our data has clear relations and we would lose the
+    constraints that keep sync safe.
+  - MySQL: would work too; no reason to prefer it over PostgreSQL here.
+
+### 4. Sign-up and login: e-mail and password, server-side sessions
+
+- **Date:** 2026-12-03 (proposed)
+- **Decision:** users register with e-mail and password (FR-1.1). Passwords are hashed with
+  Argon2id. After login the server creates a session row and sends its random token in an
+  `HttpOnly`, `Secure`, `SameSite=Lax` cookie. Logout or account deletion removes the session
+  row, which ends it at once.
+- **Why:** NFR13 asks for a slow hash, and Argon2id is the current recommended one. A cookie the
+  page's JavaScript cannot read is safer for health data than a token kept in browser storage.
+  Keeping sessions in our own database keeps all personal data on servers we control, as the
+  SoW promises, and lets a user be logged out everywhere when they delete their data (FR-9).
+- **Alternatives:**
+  - JWT access tokens: no database lookup per request, but a token stays valid until it
+    expires, so logout and account deletion are not immediate.
+  - A login provider (Auth0, Firebase, Azure AD B2C): less code, but user data goes to a third
+    party and adds one more account and plan to manage.
+  - bcrypt instead of Argon2id: also acceptable if a library problem comes up.
+
+### 5. Frontend: React with TypeScript, built with Vite, as a PWA
+
+- **Date:** 2026-12-03 (proposed; needs the team's vote most of all)
+- **Decision:** React with TypeScript, built with Vite. The offline part (service worker, home
+  screen install) through the Vite PWA plugin, and sets done offline are kept in the browser's
+  IndexedDB until they are sent to the server.
+- **Why:** the app has several screens with shared state (today's workout, character and stats,
+  muscle-group display, food targets, later the drag-and-drop builder) and has to work without a
+  connection. A component framework keeps that manageable for three people. TypeScript catches
+  mistakes in the data shared with the API. React has the most learning material.
+- **Alternatives:**
+  - Plain HTML, CSS and JavaScript: no build step and fine for one page, but offline sync and
+    many screens get messy without structure.
+  - Vue or Svelte: just as suitable. If the team knows one of them better, pick that instead;
+    what matters most here is what the team can already write.
+  - React Native or Flutter: native apps are only an optimistic goal; the core is a web app.
+
+### 6. Running locally and configuration
+
+- **Date:** 2026-12-03 (proposed)
+- **Decision:** Docker Compose starts the backend and PostgreSQL with one command. All settings
+  (database URL, secrets, limits) come from environment variables, read in one config module;
+  `.env` stays out of git and `.env.example` lists every setting with a placeholder. During
+  development the frontend runs on the Vite dev server, which forwards `/api` to the backend, so
+  the browser sees one address and the login cookie works without CORS.
+- **Why:** the SoW says development runs locally in Docker, and CLAUDE.md forbids hardcoded
+  settings. One address for the app and the API avoids cross-site cookie problems on Safari.
+- **Alternatives:** installing Python and PostgreSQL by hand on each laptop (works, but setups
+  drift apart between teammates); running the frontend in Compose too (possible later, slower
+  reloads while developing).
+
+### 7. Tests and tooling
+
+- **Date:** 2026-12-03 (proposed)
+- **Decision:** backend: pytest and ruff, as CI already runs them, with integration tests against
+  a PostgreSQL service in CI. Frontend: Vitest for unit tests, ESLint for lint. End-to-end:
+  Playwright, run on Chromium, Firefox and WebKit (Safari's engine). Everything runs in the
+  existing GitHub Actions CI.
+- **Why:** NFR8 asks for automated end-to-end tests on Chrome, Safari and Firefox, and NFR2 and
+  NFR7 (taps per set, offline sync) are easiest to prove with browser tests. Playwright covers all
+  three engines from one test suite.
+- **Alternatives:** Cypress (its WebKit support is still experimental); Selenium (slower to write and run).
+
+### Still open, for later issues
+
+These do not block KAN-15 and are better decided when their feature starts:
+
+- Which language model API the assistant uses (HF7). It must have a free or low-cost plan whose
+  terms forbid training on our requests (SoW section 6).
+- How health data is encrypted at rest (NFR13): the managed database's disk encryption alone, or
+  also encrypting the health columns in the app.
+- Which Azure for Students service hosts the app (App Service with containers or a small VM),
+  and how HTTPS is set up.
+- The library for browser push reminders (HF8).
