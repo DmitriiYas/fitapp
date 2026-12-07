@@ -27,7 +27,8 @@ phone browser (PWA)  ──HTTPS, /api──▶  backend (FastAPI)  ──▶  P
 - **Screening** (`backend/app/screening/`): the health questionnaire asked once at sign-up
   (questions in `data/health_questions.json`). A "yes" flags the user: conservative weights,
   advice to see a doctor and no supplement advice. It has no web or database code.
-- **Database**: PostgreSQL. Tables change only through Alembic migrations.
+- **Database**: PostgreSQL. Tables change only through Alembic migrations. The planned schema
+  is the [ER diagram](docs/er-diagram.md).
 - **Language model**: an outside service used only to answer questions. It never changes the plan
   and receives no name, e-mail or other identifier (NFR12).
 
