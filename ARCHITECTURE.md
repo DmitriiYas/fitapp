@@ -25,7 +25,8 @@ phone browser (PWA)  ──HTTPS, /api──▶  backend (FastAPI)  ──▶  P
   Loading it refuses unknown muscle groups and equivalents that share no primary muscle. The
   next workout (`workout.py`) is a fixed full-body template (`data/demo_workout.json`) whose
   weights follow the user's log: catalogue start weight the first time, one step up after all
-  planned sets reached the target reps. It has no web or database code.
+  planned sets reached the target reps and none felt too hard. During a session, "too easy" or
+  "too hard" moves the next set one step up or down. It has no web or database code.
 - **Screening** (`backend/app/screening/`): the health questionnaire asked once at sign-up
   (questions in `data/health_questions.json`). A "yes" flags the user: conservative weights,
   advice to see a doctor and no supplement advice. It has no web or database code.

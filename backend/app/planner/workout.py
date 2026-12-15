@@ -5,7 +5,10 @@ of each exercise follows rules R7 and R8 of the planner specification, trimmed t
 
 - an exercise the user has never done starts at its catalogue start weight;
 - if every planned set of the last session reached the target reps, the weight goes up one step;
-- otherwise the weight stays the same.
+- otherwise, or if any set of the last session felt too hard, the weight stays the same.
+
+During a session, "too easy" or "too hard" on a set moves the next set one step up or down
+(`next_set_weight`, rule R8 of the specification).
 
 Everything here is a pure function of its inputs: the same log always gives the same workout.
 """
@@ -15,6 +18,7 @@ import json
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date
+from enum import StrEnum
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -39,14 +43,23 @@ class WorkoutTemplate(BaseModel):
     target_reps: int = Field(gt=0)
 
 
+class Feedback(StrEnum):
+    """How a set felt, tapped by the user after it."""
+
+    OK = 'ok'
+    TOO_EASY = 'too_easy'
+    TOO_HARD = 'too_hard'
+
+
 @dataclass(frozen=True)
 class LoggedSet:
-    """One set the user did: the exercise, the weight, the reps and the day."""
+    """One set the user did: the exercise, the weight, the reps, the day and how it felt."""
 
     exercise_id: str
     weight_kg: float
     reps: int
     performed_on: date
+    feedback: Feedback = Feedback.OK
 
     def __post_init__(self) -> None:
         if self.weight_kg < 0 or self.reps < 0:
@@ -107,6 +120,18 @@ def plan_workout(
     )
 
 
+def next_set_weight(exercise: Exercise, weight_kg: float, feedback: Feedback) -> float:
+    """The weight of the next set after the user rated this one.
+
+    "Too easy" adds one weight step, "too hard" takes one away (never below zero), "ok" keeps it.
+    """
+    if feedback is Feedback.TOO_EASY:
+        return round(weight_kg + exercise.weight_step_kg, 2)
+    if feedback is Feedback.TOO_HARD:
+        return max(0.0, round(weight_kg - exercise.weight_step_kg, 2))
+    return weight_kg
+
+
 def _sets_by_exercise(log: Iterable[LoggedSet]) -> dict[str, list[LoggedSet]]:
     history: dict[str, list[LoggedSet]] = {}
     for logged_set in log:
@@ -117,24 +142,7 @@ def _sets_by_exercise(log: Iterable[LoggedSet]) -> dict[str, list[LoggedSet]]:
 def _plan_exercise(
     exercise: Exercise, history: Sequence[LoggedSet], template: WorkoutTemplate
 ) -> PlannedExercise:
-    last_session = _last_session(history)
-    if not last_session:
-        weight = exercise.start_weight_kg
-        explanation = f'{weight:g} kg: first time, so it starts light.'
-    else:
-        # The lightest set of the session is the weight the user actually managed throughout.
-        last_weight = min(logged_set.weight_kg for logged_set in last_session)
-        if _all_planned_sets_done(last_session, template):
-            weight = round(last_weight + exercise.weight_step_kg, 2)
-            explanation = (
-                f'{weight:g} kg: you did all {template.sets} × {template.target_reps} last time.'
-            )
-        else:
-            weight = last_weight
-            explanation = (
-                f'{weight:g} kg again: finish all {template.sets} × {template.target_reps} '
-                'to go up.'
-            )
+    weight, explanation = _next_weight(exercise, _last_session(history), template)
     return PlannedExercise(
         exercise_id=exercise.id,
         sets=template.sets,
@@ -142,6 +150,24 @@ def _plan_exercise(
         weight_kg=weight,
         explanation=explanation,
     )
+
+
+def _next_weight(
+    exercise: Exercise, last_session: Sequence[LoggedSet], template: WorkoutTemplate
+) -> tuple[float, str]:
+    """The weight for the next workout and the one-line reason shown to the user."""
+    if not last_session:
+        weight = exercise.start_weight_kg
+        return weight, f'{weight:g} kg: first time, so it starts light.'
+    # The lightest set of the session is the weight the user actually managed throughout.
+    last_weight = min(logged_set.weight_kg for logged_set in last_session)
+    planned = f'{template.sets} × {template.target_reps}'
+    if any(logged_set.feedback is Feedback.TOO_HARD for logged_set in last_session):
+        return last_weight, f'{last_weight:g} kg again: a set felt too hard last time.'
+    if not _all_planned_sets_done(last_session, template):
+        return last_weight, f'{last_weight:g} kg again: finish all {planned} to go up.'
+    weight = round(last_weight + exercise.weight_step_kg, 2)
+    return weight, f'{weight:g} kg: you did all {planned} last time.'
 
 
 def _last_session(history: Sequence[LoggedSet]) -> list[LoggedSet]:
