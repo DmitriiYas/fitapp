@@ -66,3 +66,35 @@ export async function fetchCurrentUser(): Promise<User> {
   const response = await send('/users/me')
   return response.json()
 }
+
+// One weekday the user trains on. weekday: 1 = Monday ... 7 = Sunday; start_time: "18:00:00".
+export type TrainingDay = { weekday: number; start_time: string; gym: string }
+
+export async function fetchTrainingDays(): Promise<TrainingDay[]> {
+  const response = await send('/users/me/training-days')
+  return response.json()
+}
+
+export type PlannedExercise = {
+  id: number
+  position: number
+  exercise_id: string
+  exercise_name: string
+  sets: number
+  target_reps: number
+  weight_kg: number
+  explanation: string
+}
+
+export type Workout = {
+  id: number
+  planned_for: string
+  status: 'planned' | 'done' | 'missed'
+  exercises: PlannedExercise[]
+}
+
+// Plans the next workout if none is planned and returns it. Safe to call twice at once.
+export async function prepareNextWorkout(): Promise<Workout> {
+  const response = await send('/workouts/next', { method: 'POST' })
+  return response.json()
+}

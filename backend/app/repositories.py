@@ -6,7 +6,15 @@ from uuid import UUID
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.models import LoggedSet, LoginSession, PlannedExercise, User, Workout, WorkoutStatus
+from app.models import (
+    LoggedSet,
+    LoginSession,
+    PlannedExercise,
+    TrainingDay,
+    User,
+    Workout,
+    WorkoutStatus,
+)
 
 
 class UserRepository:
@@ -96,3 +104,22 @@ class WorkoutRepository:
             LoggedSet.user_id == user_id, LoggedSet.client_id == client_id
         )
         return self._db.scalar(query)
+
+
+class TrainingDayRepository:
+    """Reads and writes `training_days`, always for one user. Callers commit."""
+
+    def __init__(self, db: Session) -> None:
+        self._db = db
+
+    def list_for_user(self, user_id: int) -> list[TrainingDay]:
+        """Return the user's training days, Monday first."""
+        query = (
+            select(TrainingDay).where(TrainingDay.user_id == user_id).order_by(TrainingDay.weekday)
+        )
+        return list(self._db.scalars(query))
+
+    def replace_for_user(self, user_id: int, days: list[TrainingDay]) -> None:
+        """Stage the user's training days in place of the ones stored."""
+        self._db.execute(delete(TrainingDay).where(TrainingDay.user_id == user_id))
+        self._db.add_all(days)

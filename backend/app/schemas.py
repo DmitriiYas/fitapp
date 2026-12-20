@@ -1,6 +1,6 @@
 """Request and response bodies of the JSON API."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, time
 from decimal import Decimal
 from typing import Annotated, Literal
 from uuid import UUID
@@ -58,6 +58,16 @@ class UserResponse(BaseModel):
     id: int
     email: str
     created_at: datetime
+
+
+class TrainingDayResponse(BaseModel):
+    """One weekday the user trains on, with the time and the gym."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    weekday: int = Field(description='1 = Monday ... 7 = Sunday.')
+    start_time: time = Field(description="Local time at the user's gym, e.g. 18:00:00.")
+    gym: str
 
 
 class RecordSetRequest(RequestBody):

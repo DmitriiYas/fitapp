@@ -7,8 +7,8 @@ so one user has no way to address another user's data.
 from fastapi import APIRouter, HTTPException, status
 
 from app.accounts import EmailAlreadyRegistered
-from app.api.dependencies import AccountServiceDep, CurrentUserDep
-from app.schemas import ErrorResponse, UpdateMeRequest, UserResponse
+from app.api.dependencies import AccountServiceDep, CurrentUserDep, ScheduleServiceDep
+from app.schemas import ErrorResponse, TrainingDayResponse, UpdateMeRequest, UserResponse
 
 router = APIRouter(
     prefix='/users',
@@ -33,3 +33,11 @@ def update_me(
     except EmailAlreadyRegistered as error:
         raise HTTPException(status.HTTP_409_CONFLICT, 'E-mail already registered.') from error
     return UserResponse.model_validate(user)
+
+
+@router.get('/me/training-days')
+def read_my_training_days(
+    user: CurrentUserDep, schedule: ScheduleServiceDep
+) -> list[TrainingDayResponse]:
+    """Return the weekdays the user trains on, Monday first; empty when no schedule is set."""
+    return [TrainingDayResponse.model_validate(day) for day in schedule.training_days(user)]

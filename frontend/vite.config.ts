@@ -6,7 +6,8 @@ export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
 
   // Fail fast: without a backend address the dev server would answer every /api call with 404.
-  if (command === 'serve' && !env.BACKEND_URL) {
+  // Vitest also starts in 'serve' mode, but as mode 'test', and calls no backend.
+  if (command === 'serve' && mode !== 'test' && !env.BACKEND_URL) {
     throw new Error('BACKEND_URL is not set. Copy .env.example to .env and fill it in.')
   }
 

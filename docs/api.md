@@ -23,6 +23,7 @@ Passwords are stored as Argon2id hashes, never in plain text.
 | `POST /api/auth/logout` | no | none | `204`, clears the cookie | none |
 | `GET /api/users/me` | yes | none | `200` `UserResponse` | `401` |
 | `PATCH /api/users/me` | yes | `UpdateMeRequest` | `200` `UserResponse` | `401`, `409` e-mail taken, `422` invalid |
+| `GET /api/users/me/training-days` | yes | none | `200` `TrainingDayResponse[]`, Monday first; `[]` when no schedule is set | `401` |
 | `GET /api/workouts/next` | yes | none | `200` `WorkoutResponse` | `401`, `404` nothing planned |
 | `POST /api/workouts/next` | yes | none | `201` `WorkoutResponse` planned now, or `200` the one already planned | `401` |
 | `POST /api/workouts/next/sets` | yes | `RecordSetRequest` | `201` `LoggedSetResponse` | `401`, `404` nothing planned or exercise not in it, `422` invalid |
@@ -40,6 +41,8 @@ UpdateMeRequest  { email: string (e-mail) }
 UserResponse     { id: integer, email: string, created_at: ISO 8601 date-time }
 ErrorResponse    { detail: string }
 
+TrainingDayResponse     { weekday: integer (1 = Monday ... 7 = Sunday),
+                          start_time: "HH:MM:SS" (local time at the gym), gym: string }
 RecordSetRequest        { client_id: UUID, planned_exercise_id: integer,
                           weight_kg: number (0-9999.99, 2 decimals), reps: integer (0-100) }
 LoggedSetResponse       { id: integer, client_id: UUID, planned_exercise_id: integer | null,
