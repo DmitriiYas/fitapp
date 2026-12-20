@@ -6,8 +6,9 @@ import pytest
 from pydantic import SecretStr
 from sqlalchemy import func, select
 
-from app.models import LoggedSet, User, Workout, WorkoutStatus
+from app.models import LoggedSet, TrainingDay, User, Workout, WorkoutStatus
 from app.seed import (
+    DEMO_GYM,
     LAST_WORKOUT_AGE,
     NEW_USER_EMAIL,
     RETURNING_USER_EMAIL,
@@ -66,6 +67,18 @@ def test_the_returning_demo_user_did_last_weeks_workout_in_full(db_session_facto
     assert all(logged_set.reps == FIXED_WORKOUT_REPS for logged_set in sets)
 
 
+@pytest.mark.usefixtures('seeded')
+def test_both_demo_users_train_today_and_two_more_days(make_client):
+    for email in (NEW_USER_EMAIL, RETURNING_USER_EMAIL):
+        client = make_client()
+        log_in(client, email, DEMO_PASSWORD)
+
+        days = client.get('/api/users/me/training-days').json()
+
+        assert [day['weekday'] for day in days] == [2, 4, 7]  # NOW is a Sunday: Sun, Tue, Thu
+        assert {(day['start_time'], day['gym']) for day in days} == {('18:00:00', DEMO_GYM)}
+
+
 def test_running_again_recreates_the_demo_accounts_and_keeps_other_users(
     make_client, db_session_factory, demo_settings
 ):
@@ -76,6 +89,7 @@ def test_running_again_recreates_the_demo_accounts_and_keeps_other_users(
 
     assert count(db_session_factory, User) == 3
     assert count(db_session_factory, Workout) == 1
+    assert count(db_session_factory, TrainingDay) == 6
     assert count(db_session_factory, LoggedSet) == len(FIXED_WORKOUT_EXERCISES) * FIXED_WORKOUT_SETS
 
 

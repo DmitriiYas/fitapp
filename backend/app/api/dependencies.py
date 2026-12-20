@@ -10,6 +10,7 @@ from app.accounts import AccountService
 from app.config import Settings, get_settings
 from app.db import get_db
 from app.models import User
+from app.schedule import ScheduleService
 from app.workouts import WorkoutService
 
 SettingsDep = Annotated[Settings, Depends(get_settings)]
@@ -50,3 +51,11 @@ def get_current_user(token: SessionTokenDep, accounts: AccountServiceDep) -> Use
 
 
 CurrentUserDep = Annotated[User, Depends(get_current_user)]
+
+
+def get_schedule_service(db: Annotated[Session, Depends(get_db)]) -> ScheduleService:
+    """Build the schedule service for this request."""
+    return ScheduleService(db)
+
+
+ScheduleServiceDep = Annotated[ScheduleService, Depends(get_schedule_service)]

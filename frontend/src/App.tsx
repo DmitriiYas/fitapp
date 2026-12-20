@@ -3,13 +3,15 @@ import { ApiError, fetchCurrentUser, type User } from './api'
 import HomeScreen from './screens/HomeScreen'
 import LoginScreen from './screens/LoginScreen'
 import SignUpScreen from './screens/SignUpScreen'
+import WorkoutScreen from './screens/WorkoutScreen'
 
-// Three screens only, so plain state switches between them; no router library is needed yet.
+// A few screens only, so plain state switches between them; no router library is needed yet.
 type Screen =
   | { name: 'loading' }
   | { name: 'login' }
   | { name: 'signup' }
   | { name: 'home'; user: User }
+  | { name: 'workout'; user: User }
   | { name: 'error' }
 
 export default function App() {
@@ -62,6 +64,14 @@ export default function App() {
         <SignUpScreen onSignedUp={showCurrentUser} onShowLogin={() => setScreen({ name: 'login' })} />
       )
     case 'home':
-      return <HomeScreen user={screen.user} onLoggedOut={() => setScreen({ name: 'login' })} />
+      return (
+        <HomeScreen
+          user={screen.user}
+          onLoggedOut={() => setScreen({ name: 'login' })}
+          onOpenWorkout={() => setScreen({ name: 'workout', user: screen.user })}
+        />
+      )
+    case 'workout':
+      return <WorkoutScreen onBack={() => setScreen({ name: 'home', user: screen.user })} />
   }
 }

@@ -1,6 +1,6 @@
 """Database tables. Every change here needs a matching Alembic migration."""
 
-from datetime import datetime
+from datetime import datetime, time
 from decimal import Decimal
 from enum import StrEnum
 from uuid import UUID
@@ -14,6 +14,7 @@ from sqlalchemy import (
     SmallInteger,
     String,
     Text,
+    Time,
     UniqueConstraint,
     func,
 )
@@ -136,3 +137,21 @@ class LoggedSet(Base):
     performed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
     planned_exercise: Mapped[PlannedExercise | None] = relationship(back_populates='logged_sets')
+
+
+class TrainingDay(Base):
+    """One weekday the user trains on: when and where, their implementation intention (KAN-38).
+
+    `start_time` is wall-clock time where the user lives; the browser compares it with its own
+    clock, so the server needs no time zone for it.
+    """
+
+    __tablename__ = 'training_days'
+    __table_args__ = (CheckConstraint('weekday BETWEEN 1 AND 7', name='ck_training_days_weekday'),)
+
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey('users.id', ondelete='CASCADE'), primary_key=True
+    )
+    weekday: Mapped[int] = mapped_column(SmallInteger, primary_key=True)  # 1 = Monday
+    start_time: Mapped[time] = mapped_column(Time)
+    gym: Mapped[str] = mapped_column(Text)
