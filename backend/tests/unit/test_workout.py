@@ -4,6 +4,7 @@ from datetime import date
 
 import pytest
 
+from app.models import SetRating
 from app.planner import catalogue
 from app.planner.workout import (
     Feedback,
@@ -174,3 +175,7 @@ def test_a_too_hard_set_in_an_older_session_does_not_count():
     ]
     planned = planned_leg_press(log)
     assert planned.weight_kg == 40 + LEG_PRESS.weight_step_kg
+
+
+def test_every_stored_set_rating_is_a_planner_feedback():
+    assert {rating.value for rating in SetRating} <= {feedback.value for feedback in Feedback}
