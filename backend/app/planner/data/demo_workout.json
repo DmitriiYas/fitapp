@@ -1,0 +1,5 @@
+{
+  "exercises": ["leg-press", "chest-press", "lat-pulldown"],
+  "sets": 3,
+  "target_reps": 12
+}

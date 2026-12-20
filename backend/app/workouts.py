@@ -23,15 +23,9 @@ from app.models import (
     WorkoutStatus,
 )
 from app.planner import catalogue
+from app.planner import workout as planner
 from app.planner.catalogue import Exercise
 from app.repositories import WorkoutRepository
-
-# Until the planner of KAN-13 is merged, every workout is this fixed full-body session at the
-# catalogue start weights. The fields of PlanItem match the planner's PlannedExercise, so
-# switching to `app.planner.workout.plan_workout` only changes `_plan`.
-FIXED_WORKOUT_EXERCISES = ('leg-press', 'chest-press', 'lat-pulldown')
-FIXED_WORKOUT_SETS = 3
-FIXED_WORKOUT_REPS = 12
 
 
 class NoNextWorkout(Exception):
@@ -40,17 +34,6 @@ class NoNextWorkout(Exception):
 
 class PlannedExerciseNotFound(Exception):
     """The planned exercise is not part of the user's next workout."""
-
-
-@dataclass(frozen=True)
-class PlanItem:
-    """One exercise the next workout should contain."""
-
-    exercise_id: str
-    sets: int
-    reps: int
-    weight_kg: float
-    explanation: str
 
 
 @dataclass(frozen=True)
@@ -101,7 +84,8 @@ class WorkoutService:
             return planned, False
         workout = Workout(user_id=user.id, planned_for=now, status=WorkoutStatus.PLANNED)
         workout.planned_exercises = [
-            _planned_exercise(position, item) for position, item in enumerate(self._plan(), start=1)
+            _planned_exercise(position, item)
+            for position, item in enumerate(self._plan(user), start=1)
         ]
         self._workouts.add(workout)
         self._db.commit()
@@ -157,21 +141,18 @@ class WorkoutService:
         ]
         return WorkoutSummary(workout=workout, sets=sets)
 
-    def _plan(self) -> list[PlanItem]:
-        """The exercises of the next workout (fixed until the KAN-13 planner is merged)."""
-        return [
-            PlanItem(
-                exercise_id=exercise_id,
-                sets=FIXED_WORKOUT_SETS,
-                reps=FIXED_WORKOUT_REPS,
-                weight_kg=self._exercises[exercise_id].start_weight_kg,
-                explanation=(
-                    f'{self._exercises[exercise_id].start_weight_kg:g} kg: '
-                    'first time, so it starts light.'
-                ),
+    def _plan(self, user: User) -> tuple[planner.PlannedExercise, ...]:
+        """The exercises of the next workout, planned from everything the user has logged."""
+        history = [
+            planner.LoggedSet(
+                exercise_id=logged_set.exercise_id,
+                weight_kg=float(logged_set.weight_kg),
+                reps=logged_set.reps,
+                performed_on=logged_set.performed_at.date(),
             )
-            for exercise_id in FIXED_WORKOUT_EXERCISES
+            for logged_set in self._workouts.logged_sets(user.id)
         ]
+        return planner.plan_workout(history, planner.load_template(), self._exercises)
 
     def _require_next(self, user: User) -> Workout:
         workout = self._workouts.find_next(user.id)
@@ -197,7 +178,7 @@ class WorkoutService:
         return logged_set
 
 
-def _planned_exercise(position: int, item: PlanItem) -> PlannedExercise:
+def _planned_exercise(position: int, item: planner.PlannedExercise) -> PlannedExercise:
     return PlannedExercise(
         position=position,
         exercise_id=item.exercise_id,
