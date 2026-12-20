@@ -1,4 +1,4 @@
-"""Shared FastAPI dependencies: settings, the account service and the logged-in user."""
+"""Shared FastAPI dependencies: settings, the services and the logged-in user."""
 
 from datetime import UTC, datetime
 from typing import Annotated
@@ -10,6 +10,7 @@ from app.accounts import AccountService
 from app.config import Settings, get_settings
 from app.db import get_db
 from app.models import User
+from app.workouts import WorkoutService
 
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 
@@ -22,6 +23,14 @@ def get_account_service(
 
 
 AccountServiceDep = Annotated[AccountService, Depends(get_account_service)]
+
+
+def get_workout_service(db: Annotated[Session, Depends(get_db)]) -> WorkoutService:
+    """Build the workout service for this request."""
+    return WorkoutService(db)
+
+
+WorkoutServiceDep = Annotated[WorkoutService, Depends(get_workout_service)]
 
 
 def get_session_token(request: Request, settings: SettingsDep) -> str | None:

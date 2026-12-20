@@ -1,12 +1,30 @@
 """Database tables. Every change here needs a matching Alembic migration."""
 
 from datetime import datetime
+from decimal import Decimal
+from enum import StrEnum
+from uuid import UUID
 
-from sqlalchemy import BigInteger, DateTime, ForeignKey, String, UniqueConstraint, func
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Numeric,
+    SmallInteger,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+)
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 EMAIL_MAX_LENGTH = 320
 USERS_EMAIL_UNIQUE = 'uq_users_email'
+LOGGED_SETS_CLIENT_ID_UNIQUE = 'uq_logged_sets_user_id_client_id'
+
+# Weights in kg with two decimals, up to 9999.99: room for any machine, exact for 1.25 kg plates.
+WEIGHT_KG = Numeric(6, 2)
 
 
 class Base(DeclarativeBase):
@@ -36,3 +54,85 @@ class LoginSession(Base):
     token_hash: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class WorkoutStatus(StrEnum):
+    """Where a workout stands. A planned workout is the user's next one until it is finished."""
+
+    PLANNED = 'planned'
+    DONE = 'done'
+    MISSED = 'missed'
+
+
+class Workout(Base):
+    """One training session of a user, prepared before it starts (FR-2.2)."""
+
+    __tablename__ = 'workouts'
+    __table_args__ = (
+        UniqueConstraint('user_id', 'planned_for', name='uq_workouts_user_id_planned_for'),
+        CheckConstraint("status IN ('planned', 'done', 'missed')", name='ck_workouts_status'),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'))
+    planned_for: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    status: Mapped[str] = mapped_column(Text, default=WorkoutStatus.PLANNED)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    planned_exercises: Mapped[list['PlannedExercise']] = relationship(
+        back_populates='workout', order_by='PlannedExercise.position'
+    )
+
+
+class PlannedExercise(Base):
+    """One exercise of a workout, in order, with its sets, reps, weight and the reason for it.
+
+    `exercise_id` is an id from the exercise catalogue file; there is no `exercises` table yet
+    (docs/er-diagram.md, open point 1), so the application checks it instead of a foreign key.
+    """
+
+    __tablename__ = 'planned_exercises'
+    __table_args__ = (
+        UniqueConstraint('workout_id', 'position', name='uq_planned_exercises_workout_id_position'),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    workout_id: Mapped[int] = mapped_column(ForeignKey('workouts.id', ondelete='CASCADE'))
+    position: Mapped[int] = mapped_column(SmallInteger)
+    exercise_id: Mapped[str] = mapped_column(Text)
+    replaced_exercise_id: Mapped[str | None] = mapped_column(Text)
+    sets: Mapped[int] = mapped_column(SmallInteger)
+    target_reps: Mapped[int] = mapped_column(SmallInteger)
+    weight_kg: Mapped[Decimal] = mapped_column(WEIGHT_KG)
+    explanation: Mapped[str] = mapped_column(Text)
+
+    workout: Mapped[Workout] = relationship(back_populates='planned_exercises')
+    logged_sets: Mapped[list['LoggedSet']] = relationship(
+        back_populates='planned_exercise', order_by='(LoggedSet.performed_at, LoggedSet.id)'
+    )
+
+
+class LoggedSet(Base):
+    """One set the user did, one row per tap.
+
+    `client_id` is made by the browser, so sending the same set twice stores it once (FR-8.5).
+    """
+
+    __tablename__ = 'logged_sets'
+    __table_args__ = (UniqueConstraint('user_id', 'client_id', name=LOGGED_SETS_CLIENT_ID_UNIQUE),)
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    client_id: Mapped[UUID]
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'))
+    # Null for a set that was not planned. Kept as history if its planned exercise goes away.
+    planned_exercise_id: Mapped[int | None] = mapped_column(
+        ForeignKey('planned_exercises.id', ondelete='SET NULL'), index=True
+    )
+    exercise_id: Mapped[str] = mapped_column(Text)
+    weight_kg: Mapped[Decimal] = mapped_column(WEIGHT_KG)
+    reps: Mapped[int] = mapped_column(SmallInteger)
+    rating: Mapped[str | None] = mapped_column(Text)
+    performed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+    planned_exercise: Mapped[PlannedExercise | None] = relationship(back_populates='logged_sets')
