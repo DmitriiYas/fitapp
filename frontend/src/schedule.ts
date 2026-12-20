@@ -20,8 +20,18 @@ function isoWeekday(date: Date): number {
 
 // The next training day from today on, today included. Null when no schedule is set.
 export function nextSession(days: TrainingDay[], now: Date): NextSession | null {
+  return findSession(days, now, 0)
+}
+
+// The next training day after today: the one to name once today's workout is done.
+export function nextSessionAfterToday(days: TrainingDay[], now: Date): NextSession | null {
+  return findSession(days, now, 1)
+}
+
+// Looks `firstOffset` days ahead first, then up to a week on. Today comes up again a week later.
+function findSession(days: TrainingDay[], now: Date, firstOffset: number): NextSession | null {
   const today = isoWeekday(now)
-  for (let offset = 0; offset < DAYS_IN_WEEK; offset++) {
+  for (let offset = firstOffset; offset < firstOffset + DAYS_IN_WEEK; offset++) {
     const weekday = ((today - 1 + offset) % DAYS_IN_WEEK) + 1
     const day = days.find((candidate) => candidate.weekday === weekday)
     if (day) return { day, isToday: offset === 0 }

@@ -128,3 +128,22 @@ export async function recordSet(set: SetToRecord): Promise<LoggedSet> {
   const response = await send('/workouts/next/sets', { method: 'POST', body: JSON.stringify(set) })
   return response.json()
 }
+
+export type DoneSet = { exercise_id: string; exercise_name: string; weight_kg: number; reps: number }
+
+export type WorkoutSummary = {
+  workout_id: number
+  started_at: string | null
+  finished_at: string
+  sets: DoneSet[]
+  set_count: number
+  // Weight times reps, summed over all sets.
+  total_kg: number
+}
+
+// Marks the next workout done and returns what was done. Call it once, from the tap that ends
+// the workout: a second call finds no planned workout and fails with 404.
+export async function finishWorkout(): Promise<WorkoutSummary> {
+  const response = await send('/workouts/next/finish', { method: 'POST' })
+  return response.json()
+}

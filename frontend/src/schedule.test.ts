@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { TrainingDay } from './api'
-import { describeNextSession, nextSession } from './schedule'
+import { describeNextSession, nextSession, nextSessionAfterToday } from './schedule'
 
 const tuesday: TrainingDay = { weekday: 2, start_time: '18:00:00', gym: 'Campus Gym' }
 const friday: TrainingDay = { weekday: 5, start_time: '07:30:00', gym: 'City Fitness' }
@@ -34,6 +34,26 @@ describe('nextSession', () => {
       day: sunday,
       isToday: true,
     })
+  })
+})
+
+describe('nextSessionAfterToday', () => {
+  it('skips today, even on a training day', () => {
+    expect(nextSessionAfterToday([tuesday, friday], tuesdayEvening)).toEqual({
+      day: friday,
+      isToday: false,
+    })
+  })
+
+  it('is the same weekday next week when that is the only training day', () => {
+    expect(nextSessionAfterToday([tuesday], tuesdayEvening)).toEqual({
+      day: tuesday,
+      isToday: false,
+    })
+  })
+
+  it('is null without a schedule', () => {
+    expect(nextSessionAfterToday([], tuesdayEvening)).toBeNull()
   })
 })
 
