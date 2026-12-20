@@ -4,11 +4,14 @@ from datetime import date
 
 import pytest
 
+from app.models import SetRating
 from app.planner import catalogue
 from app.planner.workout import (
+    Feedback,
     LoggedSet,
     TemplateError,
     load_template,
+    next_set_weight,
     parse_template,
     plan_workout,
 )
@@ -122,3 +125,57 @@ def test_same_log_in_any_order_gives_the_same_workout():
 def test_logged_set_with_negative_reps_is_refused():
     with pytest.raises(ValueError, match='negative'):
         LoggedSet('leg-press', 40, -1, MONDAY)
+
+
+# Feedback during a session
+
+
+def test_too_easy_makes_the_next_set_one_step_heavier():
+    assert next_set_weight(LEG_PRESS, 40, Feedback.TOO_EASY) == 40 + LEG_PRESS.weight_step_kg
+
+
+def test_too_hard_makes_the_next_set_one_step_lighter():
+    assert next_set_weight(LEG_PRESS, 40, Feedback.TOO_HARD) == 40 - LEG_PRESS.weight_step_kg
+
+
+def test_ok_keeps_the_next_set_at_the_same_weight():
+    assert next_set_weight(LEG_PRESS, 40, Feedback.OK) == 40
+
+
+def test_too_hard_never_goes_below_zero():
+    assert next_set_weight(LEG_PRESS, LEG_PRESS.weight_step_kg / 2, Feedback.TOO_HARD) == 0
+
+
+# Feedback carried into the next workout
+
+
+def test_a_too_hard_set_stops_progression_even_with_all_reps_done():
+    log = [
+        *leg_press_sets(40, [12, 12]),
+        LoggedSet('leg-press', 40, 12, MONDAY, Feedback.TOO_HARD),
+    ]
+    planned = planned_leg_press(log)
+    assert planned.weight_kg == 40
+    assert 'too hard' in planned.explanation
+
+
+def test_too_easy_sets_still_progress_from_the_lightest_set():
+    log = [
+        LoggedSet('leg-press', 40, 12, MONDAY, Feedback.TOO_EASY),
+        *leg_press_sets(45, [12, 12]),
+    ]
+    planned = planned_leg_press(log)
+    assert planned.weight_kg == 40 + LEG_PRESS.weight_step_kg
+
+
+def test_a_too_hard_set_in_an_older_session_does_not_count():
+    log = [
+        LoggedSet('leg-press', 40, 12, MONDAY, Feedback.TOO_HARD),
+        *leg_press_sets(40, [12, 12, 12], WEDNESDAY),
+    ]
+    planned = planned_leg_press(log)
+    assert planned.weight_kg == 40 + LEG_PRESS.weight_step_kg
+
+
+def test_every_stored_set_rating_is_a_planner_feedback():
+    assert {rating.value for rating in SetRating} <= {feedback.value for feedback in Feedback}

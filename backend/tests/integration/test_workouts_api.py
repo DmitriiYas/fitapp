@@ -319,3 +319,16 @@ def test_resending_a_set_keeps_its_first_rating(ada):
     again = record(ada, leg_press_id, client_id=client_id, rating='too_easy')
 
     assert again.json()['rating'] == 'too_hard'
+
+
+def test_a_set_rated_too_hard_keeps_the_next_workout_at_the_same_weight(ada):
+    leg_press_id = prepare(ada)['exercises'][0]['id']
+    record(ada, leg_press_id, weight_kg=40, reps=12)
+    record(ada, leg_press_id, weight_kg=40, reps=12)
+    record(ada, leg_press_id, weight_kg=40, reps=12, rating='too_hard')
+    ada.post('/api/workouts/next/finish')
+
+    leg_press = prepare(ada)['exercises'][0]
+
+    assert leg_press['weight_kg'] == 40
+    assert leg_press['explanation'] == '40 kg again: a set felt too hard last time.'

@@ -149,6 +149,7 @@ class WorkoutService:
                 weight_kg=float(logged_set.weight_kg),
                 reps=logged_set.reps,
                 performed_on=logged_set.performed_at.date(),
+                feedback=_feedback(logged_set.rating),
             )
             for logged_set in self._workouts.logged_sets(user.id)
         ]
@@ -176,6 +177,11 @@ class WorkoutService:
                 raise
             return stored
         return logged_set
+
+
+def _feedback(rating: str | None) -> planner.Feedback:
+    """The planner's reading of a stored rating; a set without one felt as planned."""
+    return planner.Feedback(rating) if rating else planner.Feedback.OK
 
 
 def _planned_exercise(position: int, item: planner.PlannedExercise) -> PlannedExercise:
