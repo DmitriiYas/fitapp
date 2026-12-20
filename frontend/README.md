@@ -45,5 +45,7 @@ npm run build
 | `src/api.ts` | Calls to the backend auth endpoints in `docs/api.md` |
 | `src/errorMessages.ts` | Turns API errors (401, 409, 422, no connection) into text for the user |
 | `src/schedule.ts` | Works out the next training day from the schedule and the browser's clock |
+| `src/setFeedback.ts` | Rules of the per-set buttons: lower the weight, what one tap records |
+| `src/components/SetControls.tsx` | One set in workout mode: Done, Too easy, Too hard, Lower weight |
 | `src/screens/` | Sign-up, login, home (next workout: when and where) and today's workout |
 | `src/App.tsx` | Picks the screen: logged-in screen if the session cookie is valid, login otherwise |

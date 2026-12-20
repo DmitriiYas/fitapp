@@ -13,8 +13,8 @@ As built in `0002`, until the `exercises` table exists (open point 1 below): `ex
 `replaced_exercise_id` are catalogue ids checked by the application, not foreign keys.
 `logged_sets.planned_exercise_id` is `ON DELETE SET NULL`, so a set stays in the history if its
 planned exercise goes away. `workouts.status` is limited to its three values by a check
-constraint; `logged_sets.rating` is not limited yet, because the "too easy" and "too hard"
-spelling is still to be agreed with the planner (KAN-45 uses `too_easy` and `too_hard`).
+constraint. `logged_sets.rating` is `too_easy`, `too_hard` or null (done as planned), spelled as
+the planner spells them; the API accepts nothing else.
 
 ```mermaid
 erDiagram
@@ -142,7 +142,7 @@ erDiagram
         text exercise_id FK
         numeric weight_kg
         smallint reps
-        text rating "too-easy, too-hard or null"
+        text rating "too_easy, too_hard or null"
         timestamptz performed_at
     }
     decisions {

@@ -65,6 +65,16 @@ class WorkoutStatus(StrEnum):
     MISSED = 'missed'
 
 
+class SetRating(StrEnum):
+    """How a set felt, when the user says so (KAN-39). No rating means it felt as planned.
+
+    Spelled like `Feedback` in the planner (KAN-45), which reads these to adjust the next set.
+    """
+
+    TOO_EASY = 'too_easy'
+    TOO_HARD = 'too_hard'
+
+
 class Workout(Base):
     """One training session of a user, prepared before it starts (FR-2.2)."""
 
@@ -133,6 +143,7 @@ class LoggedSet(Base):
     exercise_id: Mapped[str] = mapped_column(Text)
     weight_kg: Mapped[Decimal] = mapped_column(WEIGHT_KG)
     reps: Mapped[int] = mapped_column(SmallInteger)
+    # A SetRating value, or null for a set done as planned. The API accepts nothing else.
     rating: Mapped[str | None] = mapped_column(Text)
     performed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
