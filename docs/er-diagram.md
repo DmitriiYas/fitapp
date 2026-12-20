@@ -4,8 +4,16 @@ The database schema for the core scope of the Statement of Work (Confluence, spa
 [KAN-81](https://fitappproject.atlassian.net/browse/KAN-81). Build issues add tables by following
 it; a change to the plan is made here first, in the same pull request as its migration.
 
-`users` and `sessions` already exist (migration `0001`, KAN-15) and are drawn exactly as built.
-Every other table is planned and has no migration yet.
+`users` and `sessions` (migration `0001`, KAN-15) and `workouts`, `planned_exercises` and
+`logged_sets` (migration `0002`, KAN-89) exist and are drawn as built. Every other table is
+planned and has no migration yet.
+
+As built in `0002`, until the `exercises` table exists (open point 1 below): `exercise_id` and
+`replaced_exercise_id` are catalogue ids checked by the application, not foreign keys.
+`logged_sets.planned_exercise_id` is `ON DELETE SET NULL`, so a set stays in the history if its
+planned exercise goes away. `workouts.status` is limited to its three values by a check
+constraint; `logged_sets.rating` is not limited yet, because the "too easy" and "too hard"
+spelling is still to be agreed with the planner (KAN-45 uses `too_easy` and `too_hard`).
 
 ```mermaid
 erDiagram

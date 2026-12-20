@@ -7,7 +7,7 @@ reading the environment themselves. `.env.example` lists each variable.
 from datetime import timedelta
 from functools import lru_cache
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     session_lifetime_hours: int = Field(default=24 * 14, gt=0)
     # Browsers drop Secure cookies on plain http, except on localhost (not in Safari).
     session_cookie_secure: bool = True
+    # Only the demo seed script (`python -m app.seed`) reads this; the server never does.
+    demo_account_password: SecretStr | None = None
 
     @property
     def session_lifetime(self) -> timedelta:

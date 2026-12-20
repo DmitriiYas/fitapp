@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, FastAPI
 
-from app.api import auth, users
+from app.api import auth, users, workouts
 
 API_PREFIX = '/api'
 
@@ -20,6 +20,7 @@ def create_app() -> FastAPI:
     api = APIRouter(prefix=API_PREFIX)
     api.include_router(auth.router)
     api.include_router(users.router)
+    api.include_router(workouts.router)
     app.include_router(api)
     return app
 
