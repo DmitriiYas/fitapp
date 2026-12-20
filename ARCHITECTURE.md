@@ -18,7 +18,7 @@ phone browser (PWA)  ──HTTPS, /api──▶  backend (FastAPI)  ──▶  P
   workout. The rules (planner, health questionnaire) are kept as plain Python with no web or
   database code, so they can be tested on their own.
   Inside the backend, requests pass through layers that depend inward only: routes
-  (`app/api/`) → use cases (`app/accounts.py`) → repositories (`app/repositories.py`, the only
+  (`app/api/`) → use cases (`app/accounts.py`, `app/workouts.py`) → repositories (`app/repositories.py`, the only
   place with queries) → tables (`app/models.py`). See [backend/README.md](backend/README.md).
 - **Planner** (`backend/app/planner/`): the exercise catalogue (`data/exercises.json`), with each
   exercise's primary and secondary muscles from 13 groups and its equivalents for substitution.
