@@ -90,6 +90,15 @@ class WorkoutRepository:
         )
         return self._db.scalar(query)
 
+    def logged_sets(self, user_id: int) -> list[LoggedSet]:
+        """Return every set the user has logged, oldest first."""
+        query = (
+            select(LoggedSet)
+            .where(LoggedSet.user_id == user_id)
+            .order_by(LoggedSet.performed_at, LoggedSet.id)
+        )
+        return list(self._db.scalars(query))
+
     def find_logged_set(self, user_id: int, client_id: UUID) -> LoggedSet | None:
         """Return the user's set with this browser-made id, or None."""
         query = select(LoggedSet).where(

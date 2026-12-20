@@ -73,9 +73,10 @@ The **next workout** is the logged-in user's earliest workout with status `plann
 take no workout id: the session decides whose workout it is, so no request can reach another
 user's workout.
 
-1. `POST /api/workouts/next` plans the next workout when none is planned. Until the planner of
-   KAN-13 is merged, every workout is the same full-body session (leg press, chest press, lat
-   pulldown, 3 × 12) at the catalogue start weights.
+1. `POST /api/workouts/next` plans the next workout when none is planned: the full-body session
+   of `planner/data/demo_workout.json` (leg press, chest press, lat pulldown, 3 × 12). Each weight
+   comes from the user's sets: the catalogue start weight the first time, one step up when every
+   planned set of the last session reached the target reps, otherwise the same weight.
 2. `GET /api/workouts/next` shows it, with the sets already done under each exercise.
 3. `POST /api/workouts/next/sets` stores one done set. `planned_exercise_id` must be an exercise
    of the next workout. The browser makes `client_id` (`crypto.randomUUID()`), one per set:

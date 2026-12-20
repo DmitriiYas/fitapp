@@ -8,7 +8,7 @@ import pytest
 from sqlalchemy import func, select
 
 from app.models import LoggedSet
-from app.workouts import FIXED_WORKOUT_EXERCISES, FIXED_WORKOUT_REPS, FIXED_WORKOUT_SETS
+from app.planner.workout import load_template
 from tests.integration.helpers import log_in, register_and_log_in
 
 
@@ -51,12 +51,12 @@ def test_preparing_plans_the_fixed_workout_at_start_weights(ada):
     assert workout['status'] == 'planned'
     assert workout['started_at'] is None
     exercises = workout['exercises']
-    assert [exercise['exercise_id'] for exercise in exercises] == list(FIXED_WORKOUT_EXERCISES)
+    assert [exercise['exercise_id'] for exercise in exercises] == list(load_template().exercises)
     assert [exercise['position'] for exercise in exercises] == [1, 2, 3]
     leg_press = exercises[0]
     assert leg_press['exercise_name'] == 'Leg press'
-    assert leg_press['sets'] == FIXED_WORKOUT_SETS
-    assert leg_press['target_reps'] == FIXED_WORKOUT_REPS
+    assert leg_press['sets'] == load_template().sets
+    assert leg_press['target_reps'] == load_template().target_reps
     assert leg_press['weight_kg'] == 40
     assert leg_press['explanation'] == '40 kg: first time, so it starts light.'
     assert leg_press['logged_sets'] == []
@@ -243,3 +243,33 @@ def test_preparing_twice_at_once_plans_one_workout(make_client):
 
     assert sorted(response.status_code for response in responses) == [200] * 5 + [201]
     assert len({response.json()['id'] for response in responses}) == 1
+
+
+def test_after_doing_every_set_the_next_workout_is_one_step_heavier(ada):
+    first = prepare(ada)
+    for exercise in first['exercises']:
+        for _ in range(exercise['sets']):
+            response = record(
+                ada,
+                exercise['id'],
+                weight_kg=exercise['weight_kg'],
+                reps=exercise['target_reps'],
+            )
+            assert response.status_code == 201
+    ada.post('/api/workouts/next/finish')
+
+    leg_press = prepare(ada)['exercises'][0]
+
+    assert leg_press['weight_kg'] == 45
+    assert leg_press['explanation'] == '45 kg: you did all 3 × 12 last time.'
+
+
+def test_after_a_missed_rep_the_next_workout_keeps_the_weight(ada):
+    leg_press_id = prepare(ada)['exercises'][0]['id']
+    for reps in (12, 12, 11):
+        record(ada, leg_press_id, weight_kg=40, reps=reps)
+    ada.post('/api/workouts/next/finish')
+
+    leg_press = prepare(ada)['exercises'][0]
+
+    assert leg_press['weight_kg'] == 40

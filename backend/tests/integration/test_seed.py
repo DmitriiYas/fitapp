@@ -7,6 +7,7 @@ from pydantic import SecretStr
 from sqlalchemy import func, select
 
 from app.models import LoggedSet, User, Workout, WorkoutStatus
+from app.planner.workout import load_template
 from app.seed import (
     LAST_WORKOUT_AGE,
     NEW_USER_EMAIL,
@@ -14,7 +15,6 @@ from app.seed import (
     SeedError,
     seed,
 )
-from app.workouts import FIXED_WORKOUT_EXERCISES, FIXED_WORKOUT_REPS, FIXED_WORKOUT_SETS
 from tests.integration.helpers import log_in, register_and_log_in
 
 DEMO_PASSWORD = 'demo password 123'
@@ -61,9 +61,20 @@ def test_the_returning_demo_user_did_last_weeks_workout_in_full(db_session_facto
     assert workout.status == WorkoutStatus.DONE
     assert workout.planned_for == NOW - LAST_WORKOUT_AGE
     assert workout.finished_at < NOW
-    assert len(sets) == len(FIXED_WORKOUT_EXERCISES) * FIXED_WORKOUT_SETS
-    assert {logged_set.exercise_id for logged_set in sets} == set(FIXED_WORKOUT_EXERCISES)
-    assert all(logged_set.reps == FIXED_WORKOUT_REPS for logged_set in sets)
+    assert len(sets) == len(load_template().exercises) * load_template().sets
+    assert {logged_set.exercise_id for logged_set in sets} == set(load_template().exercises)
+    assert all(logged_set.reps == load_template().target_reps for logged_set in sets)
+
+
+@pytest.mark.usefixtures('seeded')
+def test_the_returning_demo_user_gets_a_heavier_workout(make_client):
+    client = make_client()
+    log_in(client, RETURNING_USER_EMAIL, DEMO_PASSWORD)
+
+    exercises = client.post('/api/workouts/next').json()['exercises']
+
+    assert all('you did all' in exercise['explanation'] for exercise in exercises)
+    assert exercises[0]['weight_kg'] == 45
 
 
 def test_running_again_recreates_the_demo_accounts_and_keeps_other_users(
@@ -76,7 +87,10 @@ def test_running_again_recreates_the_demo_accounts_and_keeps_other_users(
 
     assert count(db_session_factory, User) == 3
     assert count(db_session_factory, Workout) == 1
-    assert count(db_session_factory, LoggedSet) == len(FIXED_WORKOUT_EXERCISES) * FIXED_WORKOUT_SETS
+    assert (
+        count(db_session_factory, LoggedSet)
+        == len(load_template().exercises) * load_template().sets
+    )
 
 
 @pytest.mark.parametrize('password', [None, 'short'])
