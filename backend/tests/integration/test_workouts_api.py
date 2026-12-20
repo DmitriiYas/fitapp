@@ -8,6 +8,7 @@ import pytest
 from sqlalchemy import func, select
 
 from app.models import LoggedSet
+from app.planner import catalogue
 from app.planner.workout import load_template
 from tests.integration.helpers import log_in, register_and_log_in
 
@@ -25,14 +26,16 @@ def prepare(client):
     return response.json()
 
 
-def record(client, planned_exercise_id, *, weight_kg=40, reps=12, client_id=None):
-    """POST one done set; a new client id unless one is given."""
+def record(client, planned_exercise_id, *, weight_kg=40, reps=12, client_id=None, rating=None):
+    """POST one done set; a new client id unless one is given, a rating only if one is given."""
     body = {
         'client_id': str(client_id or uuid4()),
         'planned_exercise_id': planned_exercise_id,
         'weight_kg': weight_kg,
         'reps': reps,
     }
+    if rating is not None:
+        body['rating'] = rating
     return client.post('/api/workouts/next/sets', json=body)
 
 
@@ -273,3 +276,46 @@ def test_after_a_missed_rep_the_next_workout_keeps_the_weight(ada):
     leg_press = prepare(ada)['exercises'][0]
 
     assert leg_press['weight_kg'] == 40
+
+
+def test_a_planned_exercise_says_how_much_lower_weight_takes_off(ada):
+    exercises = catalogue.load()
+
+    for planned in prepare(ada)['exercises']:
+        assert planned['weight_step_kg'] == exercises[planned['exercise_id']].weight_step_kg
+
+
+def test_a_set_without_a_rating_was_done_as_planned(ada):
+    leg_press_id = prepare(ada)['exercises'][0]['id']
+
+    stored = record(ada, leg_press_id).json()
+
+    assert stored['rating'] is None
+
+
+@pytest.mark.parametrize('rating', ['too_easy', 'too_hard'])
+def test_the_rating_is_saved_with_the_set(ada, rating):
+    leg_press_id = prepare(ada)['exercises'][0]['id']
+
+    stored = record(ada, leg_press_id, rating=rating).json()
+
+    assert stored['rating'] == rating
+    logged = ada.get('/api/workouts/next').json()['exercises'][0]['logged_sets']
+    assert [logged_set['rating'] for logged_set in logged] == [rating]
+
+
+@pytest.mark.parametrize('rating', ['ok', 'too-easy', 'TOO_HARD', ''])
+def test_an_unknown_rating_is_refused(ada, rating):
+    leg_press_id = prepare(ada)['exercises'][0]['id']
+
+    assert record(ada, leg_press_id, rating=rating).status_code == 422
+
+
+def test_resending_a_set_keeps_its_first_rating(ada):
+    leg_press_id = prepare(ada)['exercises'][0]['id']
+    client_id = uuid4()
+
+    record(ada, leg_press_id, client_id=client_id, rating='too_hard')
+    again = record(ada, leg_press_id, client_id=client_id, rating='too_easy')
+
+    assert again.json()['rating'] == 'too_hard'

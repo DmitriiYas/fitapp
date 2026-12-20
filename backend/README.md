@@ -12,6 +12,7 @@ FastAPI server with PostgreSQL. What the API offers: [docs/api.md](../docs/api.m
 | `app/repositories.py` | All queries on those tables |
 | `app/accounts.py` | Account use cases: register, log in, log out, change e-mail |
 | `app/workouts.py` | Workout use cases: prepare the next workout, record a set, finish it |
+| `app/schedule.py` | Schedule use cases: read and set the user's training days, times and gym |
 | `app/seed.py` | Creates the demo accounts (`python -m app.seed`) |
 | `app/security.py` | Password hashing and session tokens |
 | `app/schemas.py` | Request and response bodies |
@@ -55,7 +56,8 @@ docker compose exec backend python -m app.seed
 
 Without Docker, run `python -m app.seed` from `backend/`. It creates
 `demo.new@example.com` (nothing logged yet) and `demo.returning@example.com` (last week's workout
-logged in full), both with that password. Running it again deletes and recreates only these two
+logged in full), both with that password. Both train at 18:00 at "Campus Gym" on the day the
+script runs (in UTC) and two and four days later, so the home screen offers today's workout. Running it again deletes and recreates only these two
 accounts, so every demo starts from the same state.
 
 ## Tests and lint

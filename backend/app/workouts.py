@@ -17,6 +17,7 @@ from app.models import (
     LOGGED_SETS_CLIENT_ID_UNIQUE,
     LoggedSet,
     PlannedExercise,
+    SetRating,
     User,
     Workout,
     WorkoutStatus,
@@ -60,6 +61,10 @@ class WorkoutService:
         """Return the catalogue name of an exercise."""
         return self._exercises[exercise_id].name
 
+    def weight_step_kg(self, exercise_id: str) -> float:
+        """Return how much the weight of an exercise goes up or down in one step."""
+        return self._exercises[exercise_id].weight_step_kg
+
     def find_next(self, user: User) -> Workout | None:
         """Return the user's next planned workout, or None when nothing is planned."""
         return self._workouts.find_next(user.id)
@@ -94,9 +99,10 @@ class WorkoutService:
         planned_exercise_id: int,
         weight_kg: Decimal,
         reps: int,
+        rating: SetRating | None = None,
         now: datetime,
     ) -> LoggedSet:
-        """Store one done set of the next workout and return it.
+        """Store one done set of the next workout, with how it felt if the user said, and return it.
 
         A set whose `client_id` is already stored is returned unchanged, so a resent request
         (a double tap, a retry after a lost connection) never stores the set twice.
@@ -116,6 +122,7 @@ class WorkoutService:
             exercise_id=planned.exercise_id,
             weight_kg=weight_kg,
             reps=reps,
+            rating=rating,
             performed_at=now,
         )
         self._workouts.add_logged_set(logged_set)

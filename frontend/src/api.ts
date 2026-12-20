@@ -66,3 +66,84 @@ export async function fetchCurrentUser(): Promise<User> {
   const response = await send('/users/me')
   return response.json()
 }
+
+// One weekday the user trains on. weekday: 1 = Monday ... 7 = Sunday; start_time: "18:00:00".
+export type TrainingDay = { weekday: number; start_time: string; gym: string }
+
+export async function fetchTrainingDays(): Promise<TrainingDay[]> {
+  const response = await send('/users/me/training-days')
+  return response.json()
+}
+
+export type PlannedExercise = {
+  id: number
+  position: number
+  exercise_id: string
+  exercise_name: string
+  sets: number
+  target_reps: number
+  weight_kg: number
+  // How much "lower weight" takes off in one tap.
+  weight_step_kg: number
+  explanation: string
+}
+
+export type Workout = {
+  id: number
+  planned_for: string
+  status: 'planned' | 'done' | 'missed'
+  exercises: PlannedExercise[]
+}
+
+// Plans the next workout if none is planned and returns it. Safe to call twice at once.
+export async function prepareNextWorkout(): Promise<Workout> {
+  const response = await send('/workouts/next', { method: 'POST' })
+  return response.json()
+}
+
+// How a set felt. Leaving it out means the set was done as planned.
+export type SetRating = 'too_easy' | 'too_hard'
+
+export type SetToRecord = {
+  // Made once per set in the browser, so resending after a lost connection stores it once.
+  client_id: string
+  planned_exercise_id: number
+  weight_kg: number
+  reps: number
+  rating?: SetRating
+}
+
+export type LoggedSet = {
+  id: number
+  client_id: string
+  planned_exercise_id: number | null
+  exercise_id: string
+  weight_kg: number
+  reps: number
+  rating: SetRating | null
+  performed_at: string
+}
+
+export async function recordSet(set: SetToRecord): Promise<LoggedSet> {
+  const response = await send('/workouts/next/sets', { method: 'POST', body: JSON.stringify(set) })
+  return response.json()
+}
+
+export type DoneSet = { exercise_id: string; exercise_name: string; weight_kg: number; reps: number }
+
+export type WorkoutSummary = {
+  workout_id: number
+  started_at: string | null
+  finished_at: string
+  sets: DoneSet[]
+  set_count: number
+  // Weight times reps, summed over all sets.
+  total_kg: number
+}
+
+// Marks the next workout done and returns what was done. Call it once, from the tap that ends
+// the workout: a second call finds no planned workout and fails with 404.
+export async function finishWorkout(): Promise<WorkoutSummary> {
+  const response = await send('/workouts/next/finish', { method: 'POST' })
+  return response.json()
+}

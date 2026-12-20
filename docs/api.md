@@ -23,6 +23,7 @@ Passwords are stored as Argon2id hashes, never in plain text.
 | `POST /api/auth/logout` | no | none | `204`, clears the cookie | none |
 | `GET /api/users/me` | yes | none | `200` `UserResponse` | `401` |
 | `PATCH /api/users/me` | yes | `UpdateMeRequest` | `200` `UserResponse` | `401`, `409` e-mail taken, `422` invalid |
+| `GET /api/users/me/training-days` | yes | none | `200` `TrainingDayResponse[]`, Monday first; `[]` when no schedule is set | `401` |
 | `GET /api/workouts/next` | yes | none | `200` `WorkoutResponse` | `401`, `404` nothing planned |
 | `POST /api/workouts/next` | yes | none | `201` `WorkoutResponse` planned now, or `200` the one already planned | `401` |
 | `POST /api/workouts/next/sets` | yes | `RecordSetRequest` | `201` `LoggedSetResponse` | `401`, `404` nothing planned or exercise not in it, `422` invalid |
@@ -40,14 +41,17 @@ UpdateMeRequest  { email: string (e-mail) }
 UserResponse     { id: integer, email: string, created_at: ISO 8601 date-time }
 ErrorResponse    { detail: string }
 
+TrainingDayResponse     { weekday: integer (1 = Monday ... 7 = Sunday),
+                          start_time: "HH:MM:SS" (local time at the gym), gym: string }
 RecordSetRequest        { client_id: UUID, planned_exercise_id: integer,
-                          weight_kg: number (0-9999.99, 2 decimals), reps: integer (0-100) }
+                          weight_kg: number (0-9999.99, 2 decimals), reps: integer (0-100),
+                          rating?: "too_easy" | "too_hard" }
 LoggedSetResponse       { id: integer, client_id: UUID, planned_exercise_id: integer | null,
                           exercise_id: string, weight_kg: number, reps: integer,
-                          performed_at: date-time }
+                          rating: "too_easy" | "too_hard" | null, performed_at: date-time }
 PlannedExerciseResponse { id: integer, position: integer, exercise_id: string,
                           exercise_name: string, sets: integer, target_reps: integer,
-                          weight_kg: number, explanation: string,
+                          weight_kg: number, weight_step_kg: number, explanation: string,
                           logged_sets: LoggedSetResponse[] }
 WorkoutResponse         { id: integer, planned_for: date-time, status: "planned" | "done" | "missed",
                           started_at: date-time | null, finished_at: date-time | null,
@@ -82,6 +86,8 @@ user's workout.
    of the next workout. The browser makes `client_id` (`crypto.randomUUID()`), one per set:
    sending the same `client_id` again (a double tap, a retry after a lost connection) stores
    nothing and returns the set already stored. The first set sets the workout's `started_at`.
+   `rating` says how the set felt: `too_easy` or `too_hard`; leave it out for a set done as
+   planned. `weight_step_kg` of each planned exercise is what "lower weight" takes off.
 4. `POST /api/workouts/next/finish` marks it `done` and returns every set and the total weight
    lifted (weight × reps, summed). After that nothing is planned until step 1 runs again.
 

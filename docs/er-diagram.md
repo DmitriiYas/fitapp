@@ -4,16 +4,17 @@ The database schema for the core scope of the Statement of Work (Confluence, spa
 [KAN-81](https://fitappproject.atlassian.net/browse/KAN-81). Build issues add tables by following
 it; a change to the plan is made here first, in the same pull request as its migration.
 
-`users` and `sessions` (migration `0001`, KAN-15) and `workouts`, `planned_exercises` and
-`logged_sets` (migration `0002`, KAN-89) exist and are drawn as built. Every other table is
+`users` and `sessions` (migration `0001`, KAN-15), `workouts`, `planned_exercises` and
+`logged_sets` (migration `0002`, KAN-89) and `training_days` (migration `0003`, KAN-38) exist and
+are drawn as built. Every other table is
 planned and has no migration yet.
 
 As built in `0002`, until the `exercises` table exists (open point 1 below): `exercise_id` and
 `replaced_exercise_id` are catalogue ids checked by the application, not foreign keys.
 `logged_sets.planned_exercise_id` is `ON DELETE SET NULL`, so a set stays in the history if its
 planned exercise goes away. `workouts.status` is limited to its three values by a check
-constraint; `logged_sets.rating` is not limited yet, because the "too easy" and "too hard"
-spelling is still to be agreed with the planner (KAN-45 uses `too_easy` and `too_hard`).
+constraint. `logged_sets.rating` is `too_easy`, `too_hard` or null (done as planned), spelled as
+the planner spells them; the API accepts nothing else.
 
 ```mermaid
 erDiagram
@@ -65,7 +66,8 @@ erDiagram
     training_days {
         bigint user_id PK, FK
         smallint weekday PK "1 = Monday"
-        time start_time
+        time start_time "local time at the gym"
+        text gym
     }
     unavailable_equipment {
         bigint user_id PK, FK
@@ -140,7 +142,7 @@ erDiagram
         text exercise_id FK
         numeric weight_kg
         smallint reps
-        text rating "too-easy, too-hard or null"
+        text rating "too_easy, too_hard or null"
         timestamptz performed_at
     }
     decisions {
@@ -160,7 +162,7 @@ erDiagram
 |---|---|---|
 | users – sessions | 1 to 0..n | One row per logged-in browser; deleting the user deletes them (FR-9.3). |
 | users – profiles | 1 to 1 | The answers asked once at sign-up (FR-1.2, FR-1.3); a profile row is created with the user. |
-| users – training_days | 1 to 0..n | The when-and-where plan: one row per training weekday. |
+| users – training_days | 1 to 0..n | The when-and-where plan: one row per training weekday, with its time and gym. |
 | users – unavailable_equipment | 1 to 0..n | Equipment the planner must skip (planner spec, rule 9). |
 | users – health_answers | 1 to 0..n | One answer per question; empty until the questionnaire is done. Any `true` flags the user. |
 | users – consents | 1 to 0..n | Health data is stored only while a health-data consent is in force (FR-9.1). |
