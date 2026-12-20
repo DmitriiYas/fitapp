@@ -70,7 +70,7 @@ def prepare_next_workout(
 def record_set(
     body: RecordSetRequest, user: CurrentUserDep, workouts: WorkoutServiceDep
 ) -> LoggedSetResponse:
-    """Store one done set. Resending a set with the same `client_id` returns the stored one."""
+    """Store one done set, with an optional rating. Resending a `client_id` returns the stored set."""
     try:
         logged_set = workouts.record_set(
             user,
@@ -78,6 +78,7 @@ def record_set(
             planned_exercise_id=body.planned_exercise_id,
             weight_kg=body.weight_kg,
             reps=body.reps,
+            rating=body.rating,
             now=datetime.now(UTC),
         )
     except NoNextWorkout as error:
@@ -123,6 +124,7 @@ def _planned_response(
         sets=planned.sets,
         target_reps=planned.target_reps,
         weight_kg=float(planned.weight_kg),
+        weight_step_kg=workouts.weight_step_kg(planned.exercise_id),
         explanation=planned.explanation,
         logged_sets=[_logged_set_response(logged_set) for logged_set in planned.logged_sets],
     )

@@ -83,6 +83,8 @@ export type PlannedExercise = {
   sets: number
   target_reps: number
   weight_kg: number
+  // How much "lower weight" takes off in one tap.
+  weight_step_kg: number
   explanation: string
 }
 
@@ -96,5 +98,33 @@ export type Workout = {
 // Plans the next workout if none is planned and returns it. Safe to call twice at once.
 export async function prepareNextWorkout(): Promise<Workout> {
   const response = await send('/workouts/next', { method: 'POST' })
+  return response.json()
+}
+
+// How a set felt. Leaving it out means the set was done as planned.
+export type SetRating = 'too_easy' | 'too_hard'
+
+export type SetToRecord = {
+  // Made once per set in the browser, so resending after a lost connection stores it once.
+  client_id: string
+  planned_exercise_id: number
+  weight_kg: number
+  reps: number
+  rating?: SetRating
+}
+
+export type LoggedSet = {
+  id: number
+  client_id: string
+  planned_exercise_id: number | null
+  exercise_id: string
+  weight_kg: number
+  reps: number
+  rating: SetRating | null
+  performed_at: string
+}
+
+export async function recordSet(set: SetToRecord): Promise<LoggedSet> {
+  const response = await send('/workouts/next/sets', { method: 'POST', body: JSON.stringify(set) })
   return response.json()
 }
