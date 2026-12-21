@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react'
-import { prepareNextWorkout, type Workout } from '../api'
+import { finishWorkout, prepareNextWorkout, type Workout, type WorkoutSummary } from '../api'
+import SetControls from '../components/SetControls'
+import { currentStep, progress, withLoggedSet } from '../workoutMode'
 
 type Props = {
   onBack: () => void
+  onFinished: (summary: WorkoutSummary) => void
 }
 
 type Loaded = { state: 'loading' } | { state: 'error' } | { state: 'ready'; workout: Workout }
 
-// Today's workout as prepared: each exercise with its weight, sets and reps, and why.
-// Logging sets with one tap is KAN-8.
-export default function WorkoutScreen({ onBack }: Props) {
+// One-tap workout mode (KAN-8): one set at a time, each recorded with one tap. "Too easy" or
+// "too hard" moves the next set's weight one step. After the last set one tap finishes the
+// workout and opens the summary. A reloaded page carries on from the first set not yet done.
+export default function WorkoutScreen({ onBack, onFinished }: Props) {
   const [loaded, setLoaded] = useState<Loaded>({ state: 'loading' })
 
   useEffect(() => {
@@ -36,21 +40,80 @@ export default function WorkoutScreen({ onBack }: Props) {
         </p>
       )}
       {loaded.state === 'ready' && (
-        <ol className="exercises">
-          {loaded.workout.exercises.map((exercise) => (
-            <li key={exercise.id}>
-              <strong>{exercise.exercise_name}</strong>
-              <span>
-                {exercise.weight_kg} kg · {exercise.sets} × {exercise.target_reps}
-              </span>
-              <span className="hint">{exercise.explanation}</span>
-            </li>
-          ))}
-        </ol>
+        <WorkoutMode
+          workout={loaded.workout}
+          onChange={(workout) => setLoaded({ state: 'ready', workout })}
+          onFinished={onFinished}
+        />
       )}
       <button type="button" className="secondary" onClick={onBack}>
         Back
       </button>
     </main>
+  )
+}
+
+type ModeProps = {
+  workout: Workout
+  onChange: (workout: Workout) => void
+  onFinished: (summary: WorkoutSummary) => void
+}
+
+function WorkoutMode({ workout, onChange, onFinished }: ModeProps) {
+  const step = currentStep(workout)
+  const { done, total } = progress(workout)
+
+  return (
+    <>
+      <p className="hint" aria-label="Progress">
+        {done} of {total} sets done
+      </p>
+      {step ? (
+        <section className="current-set" aria-label="Current set">
+          <h2>{step.exercise.exercise_name}</h2>
+          <p className="hint">{step.exercise.explanation}</p>
+          <SetControls
+            // A new key per set gives each set a fresh id and its own weight.
+            key={`${step.exercise.id}-${step.setNumber}`}
+            exercise={step.exercise}
+            setNumber={step.setNumber}
+            startWeightKg={step.weightKg}
+            onRecorded={(set) => onChange(withLoggedSet(workout, set))}
+          />
+        </section>
+      ) : (
+        <FinishButton onFinished={onFinished} />
+      )}
+    </>
+  )
+}
+
+function FinishButton({ onFinished }: { onFinished: (summary: WorkoutSummary) => void }) {
+  const [finishing, setFinishing] = useState(false)
+  const [error, setError] = useState('')
+
+  async function finish() {
+    setError('')
+    setFinishing(true)
+    try {
+      onFinished(await finishWorkout())
+    } catch {
+      setError('Could not finish the workout. Tap again to retry.')
+      setFinishing(false)
+    }
+  }
+
+  return (
+    <section aria-label="Workout complete">
+      <p>All sets done. Nice work!</p>
+      <button type="button" disabled={finishing} onClick={finish}>
+        Finish workout
+      </button>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+    </section>
   )
 }

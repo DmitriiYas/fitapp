@@ -6,6 +6,8 @@ type Props = {
   exercise: PlannedExercise
   // 1 for the first set of the exercise, shown as "Set 1".
   setNumber: number
+  // The weight this set starts at; after a rated set it differs from the planned weight.
+  startWeightKg: number
   onRecorded: (set: LoggedSet) => void
 }
 
@@ -17,10 +19,10 @@ const RATING_LABELS: Record<SetRating, string> = {
 // One set of an exercise in workout mode (KAN-39). Every button records the set in one tap:
 // "Done" as planned, or "Too easy" / "Too hard" with that rating. "Lower weight" is one tap too,
 // on every set. Workout mode (KAN-8) shows one of these per planned set.
-export default function SetControls({ exercise, setNumber, onRecorded }: Props) {
+export default function SetControls({ exercise, setNumber, startWeightKg, onRecorded }: Props) {
   // One id per set, kept across retries, so a set resent after an error is stored once.
   const [clientId] = useState(() => crypto.randomUUID())
-  const [weightKg, setWeightKg] = useState(exercise.weight_kg)
+  const [weightKg, setWeightKg] = useState(startWeightKg)
   const [recorded, setRecorded] = useState<LoggedSet | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
