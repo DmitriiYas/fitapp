@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { DoneSet } from './api'
-import { describeSets, describeTotals, groupByExercise } from './summary'
+import { describeSets, describeTotals, describeXp, groupByExercise } from './summary'
 
 const legPress = (weight_kg: number, reps: number): DoneSet => ({
   exercise_id: 'leg-press',
@@ -67,5 +67,19 @@ describe('describeTotals', () => {
 
   it('rounds floating-point noise', () => {
     expect(describeTotals(2, 0.1 + 0.2)).toBe('2 sets · 0.3 kg lifted')
+  })
+})
+
+describe('describeXp', () => {
+  it('gives 1 XP per 10 kg lifted', () => {
+    expect(describeXp(3060)).toBe('+306 XP')
+  })
+
+  it('counts whole points only, rounding down', () => {
+    expect(describeXp(99.5)).toBe('+9 XP')
+  })
+
+  it('gives nothing for an empty workout', () => {
+    expect(describeXp(0)).toBe('+0 XP')
   })
 })
