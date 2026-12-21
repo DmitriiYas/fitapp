@@ -86,6 +86,8 @@ export type PlannedExercise = {
   // How much "lower weight" takes off in one tap.
   weight_step_kg: number
   explanation: string
+  // Sets already done of this exercise, in the order they were done.
+  logged_sets: LoggedSet[]
 }
 
 export type Workout = {

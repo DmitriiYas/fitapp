@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ApiError, fetchCurrentUser, type User } from './api'
+import { ApiError, fetchCurrentUser, type User, type WorkoutSummary } from './api'
 import HomeScreen from './screens/HomeScreen'
 import LoginScreen from './screens/LoginScreen'
 import SignUpScreen from './screens/SignUpScreen'
+import SummaryScreen from './screens/SummaryScreen'
 import WorkoutScreen from './screens/WorkoutScreen'
 
 // A few screens only, so plain state switches between them; no router library is needed yet.
@@ -12,6 +13,7 @@ type Screen =
   | { name: 'signup' }
   | { name: 'home'; user: User }
   | { name: 'workout'; user: User }
+  | { name: 'summary'; user: User; summary: WorkoutSummary }
   | { name: 'error' }
 
 export default function App() {
@@ -72,6 +74,18 @@ export default function App() {
         />
       )
     case 'workout':
-      return <WorkoutScreen onBack={() => setScreen({ name: 'home', user: screen.user })} />
+      return (
+        <WorkoutScreen
+          onBack={() => setScreen({ name: 'home', user: screen.user })}
+          onFinished={(summary) => setScreen({ name: 'summary', user: screen.user, summary })}
+        />
+      )
+    case 'summary':
+      return (
+        <SummaryScreen
+          summary={screen.summary}
+          onDone={() => setScreen({ name: 'home', user: screen.user })}
+        />
+      )
   }
 }
