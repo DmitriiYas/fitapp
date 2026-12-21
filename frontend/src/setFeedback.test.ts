@@ -12,6 +12,7 @@ const legPress: PlannedExercise = {
   weight_kg: 40,
   weight_step_kg: 5,
   explanation: '40 kg: first time, so it starts light.',
+  logged_sets: [],
 }
 
 describe('lowerWeight', () => {
