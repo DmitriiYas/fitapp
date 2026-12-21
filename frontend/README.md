@@ -5,6 +5,12 @@ screens (KAN-88), and a home screen that shows when and where the next workout i
 today's workout on a training day (KAN-38). The installable PWA and offline use
 come in later issues.
 
+## Run with Docker
+
+`docker compose up --build` in `backend/` also builds this app and serves it on
+<http://localhost:5173> (see `backend/README.md`). nginx (`nginx.conf`) forwards `/api/*` to the
+backend there, as the dev server does below.
+
 ## Run locally
 
 Start the backend first (see `backend/README.md`), then:
