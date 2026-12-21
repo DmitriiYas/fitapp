@@ -5,8 +5,14 @@ from datetime import UTC, datetime
 from fastapi import APIRouter, HTTPException, Response, status
 
 from app.accounts import EmailAlreadyRegistered, InvalidCredentials
-from app.api.dependencies import AccountServiceDep, SessionTokenDep, SettingsDep
+from app.api.dependencies import (
+    AccountServiceDep,
+    ScheduleServiceDep,
+    SessionTokenDep,
+    SettingsDep,
+)
 from app.config import Settings
+from app.schedule import starter_training_days
 from app.schemas import ErrorResponse, LoginRequest, RegisterRequest, UserResponse
 
 router = APIRouter(prefix='/auth', tags=['auth'])
@@ -22,12 +28,18 @@ router = APIRouter(prefix='/auth', tags=['auth'])
         },
     },
 )
-def register(body: RegisterRequest, accounts: AccountServiceDep) -> UserResponse:
-    """Create an account. The user logs in separately afterwards."""
+def register(
+    body: RegisterRequest, accounts: AccountServiceDep, schedule: ScheduleServiceDep
+) -> UserResponse:
+    """Create an account with the starter schedule. The user logs in separately afterwards."""
     try:
         user = accounts.register(email=body.email, password=body.password)
     except EmailAlreadyRegistered as error:
         raise HTTPException(status.HTTP_409_CONFLICT, 'E-mail already registered.') from error
+    # Temporary until the setup screen (KAN-6): without a schedule a new account has no workout
+    # to open. "Today" is the UTC day, so a sign-up just after local midnight in Istanbul
+    # (UTC+3) starts the schedule on the day before.
+    schedule.set_training_days(user, starter_training_days(datetime.now(UTC).date()))
     return UserResponse.model_validate(user)
 
 
