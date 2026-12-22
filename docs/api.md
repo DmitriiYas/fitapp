@@ -24,6 +24,7 @@ Passwords are stored as Argon2id hashes, never in plain text.
 | `GET /api/users/me` | yes | none | `200` `UserResponse` | `401` |
 | `PATCH /api/users/me` | yes | `UpdateMeRequest` | `200` `UserResponse` | `401`, `409` e-mail taken, `422` invalid |
 | `GET /api/users/me/training-days` | yes | none | `200` `TrainingDayResponse[]`, Monday first; `[]` when no schedule is set | `401` |
+| `GET /api/users/me/muscles` | yes | none | `200` `MuscleStatusResponse[]`: all 13 muscle groups with weighted sets of the last 7 days, the weekly target and recovery (planner spec rules 7 and 8) | `401` |
 | `GET /api/workouts/next` | yes | none | `200` `WorkoutResponse` | `401`, `404` nothing planned |
 | `POST /api/workouts/next` | yes | none | `201` `WorkoutResponse` planned now, or `200` the one already planned | `401` |
 | `POST /api/workouts/next/sets` | yes | `RecordSetRequest` | `201` `LoggedSetResponse` | `401`, `404` nothing planned or exercise not in it, `422` invalid |
