@@ -46,7 +46,9 @@ npm run build
 | `src/errorMessages.ts` | Turns API errors (401, 409, 422, no connection) into text for the user |
 | `src/schedule.ts` | Works out the next training day from the schedule and the browser's clock |
 | `src/setFeedback.ts` | Rules of the per-set buttons: lower the weight, what one tap records |
+| `src/progress.ts` | Workout history and per-exercise progress: top weight and estimated one-rep max per workout (KAN-11) |
+| `src/components/ProgressChart.tsx` | Line chart of one exercise's progress, drawn as plain SVG |
 | `src/summary.ts` | How the summary after the last set lists sets and totals |
 | `src/components/SetControls.tsx` | One set in workout mode: Done, Too easy, Too hard, Lower weight |
-| `src/screens/` | Sign-up, login, home (next workout: when and where), today's workout and the summary after the last set |
+| `src/screens/` | Sign-up, login, home (next workout: when and where), today's workout, the summary after the last set, and past workouts with progress charts |
 | `src/App.tsx` | Picks the screen: logged-in screen if the session cookie is valid, login otherwise |

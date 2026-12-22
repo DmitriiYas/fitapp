@@ -94,7 +94,15 @@ export type Workout = {
   id: number
   planned_for: string
   status: 'planned' | 'done' | 'missed'
+  started_at: string | null
+  finished_at: string | null
   exercises: PlannedExercise[]
+}
+
+// The latest finished workouts, newest first, with every set done (KAN-11).
+export async function fetchHistory(): Promise<Workout[]> {
+  const response = await send('/workouts/history')
+  return response.json()
 }
 
 // Plans the next workout if none is planned and returns it. Safe to call twice at once.

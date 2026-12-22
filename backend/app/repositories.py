@@ -98,6 +98,19 @@ class WorkoutRepository:
         )
         return self._db.scalar(query)
 
+    def finished(self, user_id: int, *, limit: int) -> list[Workout]:
+        """Return the user's `limit` latest done workouts, newest first, with exercises and sets."""
+        query = (
+            select(Workout)
+            .where(Workout.user_id == user_id, Workout.status == WorkoutStatus.DONE)
+            .order_by(Workout.finished_at.desc(), Workout.id.desc())
+            .limit(limit)
+            .options(
+                selectinload(Workout.planned_exercises).selectinload(PlannedExercise.logged_sets)
+            )
+        )
+        return list(self._db.scalars(query))
+
     def logged_sets(self, user_id: int) -> list[LoggedSet]:
         """Return every set the user has logged, oldest first."""
         query = (

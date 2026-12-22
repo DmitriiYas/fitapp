@@ -1,12 +1,14 @@
-"""Routes for the logged-in user's next workout: see it, prepare it, log its sets, finish it.
+"""Routes for the logged-in user's workouts: the next one (see it, prepare it, log its sets,
+finish it) and the finished ones.
 
 Like every route, these act on the session's own user and take no user id or workout id: the
 "next" workout is always the logged-in user's earliest planned one.
 """
 
 from datetime import UTC, datetime
+from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Response, status
+from fastapi import APIRouter, HTTPException, Query, Response, status
 
 from app.api.dependencies import CurrentUserDep, WorkoutServiceDep
 from app.models import LoggedSet, PlannedExercise, Workout
@@ -28,9 +30,21 @@ router = APIRouter(
 )
 
 NO_NEXT_WORKOUT = 'No workout is planned.'
+HISTORY_DEFAULT_LIMIT = 50
+HISTORY_MAX_LIMIT = 200
 NO_NEXT_WORKOUT_RESPONSE = {
     status.HTTP_404_NOT_FOUND: {'model': ErrorResponse, 'description': NO_NEXT_WORKOUT}
 }
+
+
+@router.get('/history')
+def read_history(
+    user: CurrentUserDep,
+    workouts: WorkoutServiceDep,
+    limit: Annotated[int, Query(ge=1, le=HISTORY_MAX_LIMIT)] = HISTORY_DEFAULT_LIMIT,
+) -> list[WorkoutResponse]:
+    """Return the latest finished workouts, newest first, with every exercise and set done."""
+    return [_workout_response(workout, workouts) for workout in workouts.history(user, limit=limit)]
 
 
 @router.get('/next', responses=NO_NEXT_WORKOUT_RESPONSE)

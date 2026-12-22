@@ -69,6 +69,10 @@ class WorkoutService:
         """Return the user's next planned workout, or None when nothing is planned."""
         return self._workouts.find_next(user.id)
 
+    def history(self, user: User, *, limit: int) -> list[Workout]:
+        """Return the user's `limit` latest finished workouts, newest first."""
+        return self._workouts.finished(user.id, limit=limit)
+
     def prepare_next(self, user: User, *, now: datetime) -> tuple[Workout, bool]:
         """Plan a workout for `now` unless one is planned; return the next workout either way.
 
