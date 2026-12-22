@@ -34,6 +34,8 @@ export default function Avatar({ build, tier, level }: Props) {
       />
       <rect className="avatar-skin" x={60 + shoulder - 2} y={64} width={arm} height={62} rx={arm / 2} />
       <path d={torso} fill={outfit} />
+      <circle cx={60 - shoulder + 2} cy={68} r={arm / 2 + 3} fill={outfit} />
+      <circle cx={60 + shoulder - 2} cy={68} r={arm / 2 + 3} fill={outfit} />
       <rect x={60 - waist} y={126} width={waist * 2} height={22} rx={4} fill="#3d4652" />
       <rect className="avatar-skin" x={60 - leg - 3} y={146} width={leg} height={62} rx={leg / 2} />
       <rect className="avatar-skin" x={63} y={146} width={leg} height={62} rx={leg / 2} />
