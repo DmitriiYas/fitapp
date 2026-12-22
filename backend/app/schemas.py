@@ -86,6 +86,46 @@ class MuscleStatusResponse(BaseModel):
     recovered: bool
 
 
+class LevelResponse(BaseModel):
+    """A level, with the amount it counts and where this and the next level start."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    level: int
+    current: float
+    level_start: float
+    next_level_start: float
+
+
+class MuscleStatsResponse(BaseModel):
+    """One muscle group's level from all its sets, and its fatigue now."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    group: str
+    total_sets: float
+    level: LevelResponse
+    # 100 just after training, 0 once recovered.
+    fatigue_percent: int
+
+
+class ExerciseStrengthResponse(BaseModel):
+    """The best estimated one-rep max of one exercise."""
+
+    exercise_id: str
+    exercise_name: str
+    one_rep_max_kg: float
+
+
+class CharacterResponse(BaseModel):
+    """The character's stats, all worked out from the user's log."""
+
+    xp: int
+    level: LevelResponse
+    muscles: list[MuscleStatsResponse]
+    strength: list[ExerciseStrengthResponse]
+
+
 class RecordSetRequest(RequestBody):
     """One set the user just did, of an exercise of their next workout."""
 

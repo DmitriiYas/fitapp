@@ -23,6 +23,7 @@ from app.models import (
     WorkoutStatus,
 )
 from app.planner import catalogue, volume
+from app.planner import character as stats
 from app.planner import workout as planner
 from app.planner.catalogue import Exercise
 from app.repositories import WorkoutRepository
@@ -148,6 +149,19 @@ class WorkoutService:
             for logged_set in self._workouts.logged_sets(user.id)
         ]
         return volume.muscle_statuses(sets, self._exercises, now=now)
+
+    def character(self, user: User, *, now: datetime) -> stats.Character:
+        """The character's stats (XP, levels, strength, fatigue) from everything the user logged."""
+        sets = [
+            stats.LiftedSet(
+                exercise_id=logged_set.exercise_id,
+                weight_kg=float(logged_set.weight_kg),
+                reps=logged_set.reps,
+                performed_at=logged_set.performed_at,
+            )
+            for logged_set in self._workouts.logged_sets(user.id)
+        ]
+        return stats.character(sets, self._exercises, now=now)
 
     def _plan(self, user: User) -> tuple[planner.PlannedExercise, ...]:
         """The exercises of the next workout, planned from everything the user has logged."""
