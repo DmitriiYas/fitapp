@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     session_lifetime_hours: int = Field(default=24 * 14, gt=0)
     # Browsers drop Secure cookies on plain http, except on localhost (not in Safari).
     session_cookie_secure: bool = True
+    # How many finished workouts GET /workouts/history returns, newest first.
+    history_limit: int = Field(default=50, gt=0)
     # Only the demo seed script (`python -m app.seed`) reads this; the server never does.
     demo_account_password: SecretStr | None = None
 
