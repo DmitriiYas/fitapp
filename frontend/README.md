@@ -48,7 +48,9 @@ npm run build
 | `src/setFeedback.ts` | Rules of the per-set buttons: lower the weight, what one tap records |
 | `src/muscles.ts` | Names of the 13 muscle groups and how the body map colours weekly volume and shows recovery |
 | `src/components/BodyMap.tsx` | Front and back body outline, one tappable shape per muscle group (KAN-10) |
+| `src/character.ts` | How the character screen shows levels, XP, titles and fatigue (KAN-29) |
+| `src/components/Avatar.tsx` | The character's figure; it fills out with muscle levels and changes outfit with each title |
 | `src/summary.ts` | How the summary after the last set lists sets and totals |
 | `src/components/SetControls.tsx` | One set in workout mode: Done, Too easy, Too hard, Lower weight |
-| `src/screens/` | Sign-up, login, home (next workout: when and where), today's workout, the summary after the last set, and this week's muscles on a body map |
+| `src/screens/` | Sign-up, login, home (next workout: when and where), today's workout, the summary after the last set, this week's muscles on a body map, and the character with its levels and strength |
 | `src/App.tsx` | Picks the screen: logged-in screen if the session cookie is valid, login otherwise |

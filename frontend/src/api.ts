@@ -165,3 +165,38 @@ export async function fetchMuscles(): Promise<MuscleStatus[]> {
   const response = await send('/users/me/muscles')
   return response.json()
 }
+
+// A level on the backend's square curve (KAN-58), with where it and the next level start.
+export type Level = {
+  level: number
+  current: number
+  level_start: number
+  next_level_start: number
+}
+
+export type MuscleStats = {
+  group: string
+  total_sets: number
+  level: Level
+  // 100 just after training, 0 once recovered.
+  fatigue_percent: number
+}
+
+export type ExerciseStrength = {
+  exercise_id: string
+  exercise_name: string
+  one_rep_max_kg: number
+}
+
+// The character's stats, worked out from the user's whole log (KAN-58).
+export type Character = {
+  xp: number
+  level: Level
+  muscles: MuscleStats[]
+  strength: ExerciseStrength[]
+}
+
+export async function fetchCharacter(): Promise<Character> {
+  const response = await send('/users/me/character')
+  return response.json()
+}
