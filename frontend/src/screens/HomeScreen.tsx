@@ -8,6 +8,7 @@ type Props = {
   onOpenWorkout: () => void
   onOpenMuscles: () => void
   onOpenHistory: () => void
+  onOpenCharacter: () => void
 }
 
 type Plan =
@@ -21,6 +22,7 @@ export default function HomeScreen({
   onOpenWorkout,
   onOpenMuscles,
   onOpenHistory,
+  onOpenCharacter,
 }: Props) {
   const [plan, setPlan] = useState<Plan>({ state: 'loading' })
   const [error, setError] = useState('')
@@ -55,6 +57,9 @@ export default function HomeScreen({
         Logged in as <strong>{user.email}</strong>
       </p>
       <NextWorkout plan={plan} onOpenWorkout={onOpenWorkout} />
+      <button type="button" className="secondary" onClick={onOpenCharacter}>
+        Your character
+      </button>
       <button type="button" className="secondary" onClick={onOpenMuscles}>
         Your muscles this week
       </button>

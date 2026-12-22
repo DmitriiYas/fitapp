@@ -16,7 +16,11 @@ from app.api.dependencies import (
     WorkoutServiceDep,
 )
 from app.schemas import (
+    CharacterResponse,
     ErrorResponse,
+    ExerciseStrengthResponse,
+    LevelResponse,
+    MuscleStatsResponse,
     MuscleStatusResponse,
     TrainingDayResponse,
     UpdateMeRequest,
@@ -63,3 +67,22 @@ def read_my_muscles(
     """Return weekly sets and recovery for each of the 13 muscle groups, from the user's log."""
     statuses = workouts.muscle_statuses(user, now=datetime.now(UTC))
     return [MuscleStatusResponse.model_validate(status_) for status_ in statuses]
+
+
+@router.get('/me/character')
+def read_my_character(user: CurrentUserDep, workouts: WorkoutServiceDep) -> CharacterResponse:
+    """Return the character's XP and level, a level per muscle group, strength and fatigue."""
+    stats = workouts.character(user, now=datetime.now(UTC))
+    return CharacterResponse(
+        xp=stats.xp,
+        level=LevelResponse.model_validate(stats.level),
+        muscles=[MuscleStatsResponse.model_validate(muscle) for muscle in stats.muscles],
+        strength=[
+            ExerciseStrengthResponse(
+                exercise_id=item.exercise_id,
+                exercise_name=workouts.exercise_name(item.exercise_id),
+                one_rep_max_kg=item.one_rep_max_kg,
+            )
+            for item in stats.strength
+        ],
+    )

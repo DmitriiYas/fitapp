@@ -411,3 +411,93 @@ button.link {
   padding-left: 18px;
   font-size: 0.875rem;
 }
+
+/* Character screen (KAN-29). */
+.character-card {
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+}
+
+.avatar {
+  width: 110px;
+  flex: none;
+}
+
+.avatar-skin {
+  fill: #e8c4a0;
+}
+
+.avatar-glow {
+  fill: #ffe9a8;
+  opacity: 0.6;
+}
+
+.avatar-level {
+  font-size: 12px;
+  font-weight: 700;
+  fill: #1f2937;
+}
+
+.character-level {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.character-level p {
+  margin: 0;
+}
+
+.character-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.muted {
+  color: #6b7280;
+  font-size: 0.875rem;
+}
+
+.bar {
+  height: 8px;
+  border-radius: 4px;
+  background: #e3e5e8;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: #2e7d32;
+}
+
+.plan h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.stat-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stat-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stat-list li.stat-row {
+  flex-direction: row;
+}

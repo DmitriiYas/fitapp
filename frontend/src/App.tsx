@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ApiError, fetchCurrentUser, type User, type WorkoutSummary } from './api'
 import HistoryScreen from './screens/HistoryScreen'
+import CharacterScreen from './screens/CharacterScreen'
 import HomeScreen from './screens/HomeScreen'
 import LoginScreen from './screens/LoginScreen'
 import MusclesScreen from './screens/MusclesScreen'
@@ -18,6 +19,7 @@ type Screen =
   | { name: 'history'; user: User }
   | { name: 'summary'; user: User; summary: WorkoutSummary }
   | { name: 'muscles'; user: User }
+  | { name: 'character'; user: User }
   | { name: 'error' }
 
 export default function App() {
@@ -76,6 +78,7 @@ export default function App() {
           onLoggedOut={() => setScreen({ name: 'login' })}
           onOpenWorkout={() => setScreen({ name: 'workout', user: screen.user })}
           onOpenMuscles={() => setScreen({ name: 'muscles', user: screen.user })}
+          onOpenCharacter={() => setScreen({ name: 'character', user: screen.user })}
           onOpenHistory={() => setScreen({ name: 'history', user: screen.user })}
         />
       )
@@ -95,6 +98,8 @@ export default function App() {
           onDone={() => setScreen({ name: 'home', user: screen.user })}
         />
       )
+    case 'character':
+      return <CharacterScreen onBack={() => setScreen({ name: 'home', user: screen.user })} />
     case 'muscles':
       return <MusclesScreen onBack={() => setScreen({ name: 'home', user: screen.user })} />
   }

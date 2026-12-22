@@ -50,7 +50,9 @@ npm run build
 | `src/components/BodyMap.tsx` | Front and back body outline, one tappable shape per muscle group (KAN-10) |
 | `src/progress.ts` | Workout history and per-exercise progress: top weight and estimated one-rep max per workout (KAN-11) |
 | `src/components/ProgressChart.tsx` | Line chart of one exercise's progress, drawn as plain SVG |
+| `src/character.ts` | How the character screen shows levels, XP, titles and fatigue (KAN-29) |
+| `src/components/Avatar.tsx` | The character's figure; it fills out with muscle levels and changes outfit with each title |
 | `src/summary.ts` | How the summary after the last set lists sets and totals |
 | `src/components/SetControls.tsx` | One set in workout mode: Done, Too easy, Too hard, Lower weight |
-| `src/screens/` | Sign-up, login, home (next workout: when and where), today's workout, the summary after the last set, this week's muscles on a body map, and past workouts with progress charts |
+| `src/screens/` | Sign-up, login, home (next workout: when and where), today's workout, the summary after the last set, this week's muscles on a body map, the character with its levels and strength, and past workouts with progress charts |
 | `src/App.tsx` | Picks the screen: logged-in screen if the session cookie is valid, login otherwise |
