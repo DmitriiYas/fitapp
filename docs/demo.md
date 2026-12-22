@@ -39,8 +39,8 @@ instead of `copy`.
    the laptop's address, shown as "Network" in the output (allow Node.js through the Windows
    firewall if asked).
 
-Demo accounts: `demo.new@example.com` (nothing logged yet) and `demo.returning@example.com` (last
-week's workout logged in full), both with the password in `DEMO_ACCOUNT_PASSWORD`.
+Demo accounts: `demo.new@example.com` (nothing logged yet) and `demo.returning@example.com` (six
+weeks of made-up workouts, three a week), both with the password in `DEMO_ACCOUNT_PASSWORD`.
 
 ## What to show (about 5 minutes)
 
@@ -51,7 +51,7 @@ The story: the user decides only to go to the gym; the app decides the rest.
 3. **Today's workout:** three exercises with weight, sets and reps, each with a one-line reason
    ("40 kg: first time, so it starts light"). Nothing to choose.
 4. **Log out, log in as `demo.returning@example.com`** and open today's workout: every weight is
-   one step up ("45 kg: you did all 3 × 12 last time"). The plan follows the user's own log.
+   built on six weeks of history ("100 kg: you did all 3 × 12 last time"). The plan follows the user's own log.
 5. **Log sets and finish** (once one-tap workout mode, KAN-8, is merged): one tap per set,
    "too easy" or "too hard" moves the next set's weight, and the summary shows the XP earned
    and when the next workout is.
