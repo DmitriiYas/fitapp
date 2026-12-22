@@ -72,6 +72,20 @@ class TrainingDayResponse(BaseModel):
     gym: str
 
 
+class MuscleStatusResponse(BaseModel):
+    """One muscle group: weighted sets of the last 7 days against the target, and recovery."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    group: str
+    weekly_sets: float
+    target_sets: int
+    last_trained_at: datetime | None
+    # 0 just after training, 100 once recovered.
+    recovery_percent: int
+    recovered: bool
+
+
 class RecordSetRequest(RequestBody):
     """One set the user just did, of an exercise of their next workout."""
 
