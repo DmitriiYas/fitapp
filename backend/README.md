@@ -30,8 +30,8 @@ cp .env.example .env        # then change the password
 docker compose up --build
 ```
 
-The API is on <http://localhost:8000/api/docs>. The backend container applies migrations on
-start. For local http testing set `SESSION_COOKIE_SECURE=false` in `.env`.
+This starts the database, the API and the frontend. The app is on <http://localhost:5173>, the
+API on <http://localhost:8000/api/docs>. The backend container applies migrations on start. For local http testing set `SESSION_COOKIE_SECURE=false` in `.env`.
 
 ## Run without Docker
 
