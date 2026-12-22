@@ -53,18 +53,14 @@ def test_history_leaves_out_the_planned_workout(ada):
     assert len(ada.get('/api/workouts/history').json()) == 1
 
 
-def test_history_returns_at_most_limit_workouts(ada):
+def test_history_returns_at_most_history_limit_workouts(ada, settings):
+    settings.history_limit = 1
     do_workout(ada, weight_kg=40)
     latest = do_workout(ada, weight_kg=40)
 
-    history = ada.get('/api/workouts/history', params={'limit': 1}).json()
+    history = ada.get('/api/workouts/history').json()
 
     assert [workout['id'] for workout in history] == [latest]
-
-
-@pytest.mark.parametrize('limit', [0, 201])
-def test_history_refuses_a_limit_out_of_range(ada, limit):
-    assert ada.get('/api/workouts/history', params={'limit': limit}).status_code == 422
 
 
 def test_history_shows_only_ones_own_workouts(client, make_client):
