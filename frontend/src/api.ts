@@ -149,3 +149,19 @@ export async function finishWorkout(): Promise<WorkoutSummary> {
   const response = await send('/workouts/next/finish', { method: 'POST' })
   return response.json()
 }
+
+// One muscle group's last 7 days (KAN-44): weighted sets against the weekly target, and
+// recovery from 0 (just trained) to 100 (recovered).
+export type MuscleStatus = {
+  group: string
+  weekly_sets: number
+  target_sets: number
+  last_trained_at: string | null
+  recovery_percent: number
+  recovered: boolean
+}
+
+export async function fetchMuscles(): Promise<MuscleStatus[]> {
+  const response = await send('/users/me/muscles')
+  return response.json()
+}
