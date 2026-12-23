@@ -1,0 +1,76 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Use cases" id="0">
+    <mxGraphModel dx="1181" dy="1012" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="820" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="u3" parent="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=none;verticalAlign=top;fontStyle=1;fontSize=14;strokeColor=#666666;" value="FitApp" vertex="1">
+          <mxGeometry height="760" width="900" x="160" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="u4" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=0;outlineConnect=0;strokeColor=#1f6feb;" value="User" vertex="1">
+          <mxGeometry height="80" width="40" x="40" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="u5" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=0;outlineConnect=0;strokeColor=#1f6feb;" value="&lt;&lt;system timer&gt;&gt;&#xa;Scheduler" vertex="1">
+          <mxGeometry height="80" width="40" x="1110" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="u6" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#1f6feb;fontSize=12;" value="UC1 Sign up&#xa;FR-1.1 to FR-1.5" vertex="1">
+          <mxGeometry height="90" width="230" x="200" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="u7" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#1f6feb;fontSize=12;" value="UC2 Answer health&#xa;questionnaire&#xa;FR-1.4" vertex="1">
+          <mxGeometry height="90" width="230" x="560" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="u8" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#1f6feb;fontSize=12;" value="UC4 View today&#39;s workout&#xa;FR-2.2, FR-2.5" vertex="1">
+          <mxGeometry height="90" width="230" x="200" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="u9" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#1f6feb;fontSize=12;" value="UC5 Do the workout&#xa;(log each set)&#xa;FR-3.1 to FR-3.6" vertex="1">
+          <mxGeometry height="90" width="230" x="200" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="u10" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#1f6feb;fontSize=12;" value="UC6 Rate a set&#xa;too easy / too hard&#xa;FR-4.1" vertex="1">
+          <mxGeometry height="90" width="230" x="560" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="u11" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#1f6feb;fontSize=12;" value="UC7 Substitute&#xa;an exercise&#xa;FR-4.2, FR-4.3" vertex="1">
+          <mxGeometry height="90" width="230" x="560" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="u12" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#1f6feb;fontSize=12;" value="UC8 Update&#xa;character stats&#xa;FR-2.1, FR-5.3" vertex="1">
+          <mxGeometry height="90" width="230" x="560" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="u13" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#1f6feb;fontSize=12;" value="UC9 Prepare next workout&#xa;FR-2.2 to FR-2.4, FR-4.6" vertex="1">
+          <mxGeometry height="90" width="240" x="800" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="u14" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#1f6feb;fontSize=12;" value="UC11 View character&#xa;and progress&#xa;FR-5.1, FR-5.2, FR-5.4" vertex="1">
+          <mxGeometry height="90" width="230" x="200" y="630" as="geometry" />
+        </mxCell>
+        <mxCell id="u15" edge="1" parent="1" source="u4" style="endArrow=none;html=0;rounded=0;" target="u6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="u16" edge="1" parent="1" source="u4" style="endArrow=none;html=0;rounded=0;" target="u8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="u17" edge="1" parent="1" source="u4" style="endArrow=none;html=0;rounded=0;" target="u9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="u18" edge="1" parent="1" source="u4" style="endArrow=none;html=0;rounded=0;" target="u14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="u19" edge="1" parent="1" source="u5" style="endArrow=none;html=0;rounded=0;" target="u13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="u20" edge="1" parent="1" source="u6" style="endArrow=open;endSize=12;dashed=1;html=0;rounded=0;fontSize=11;" target="u7" value="&lt;&lt;include&gt;&gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="u21" edge="1" parent="1" source="u8" style="endArrow=open;endSize=12;dashed=1;html=0;rounded=0;fontSize=11;" target="u13" value="&lt;&lt;include&gt;&gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="u22" edge="1" parent="1" source="u9" style="endArrow=open;endSize=12;dashed=1;html=0;rounded=0;fontSize=11;" target="u12" value="&lt;&lt;include&gt;&gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="u23" edge="1" parent="1" source="u10" style="endArrow=open;endSize=12;dashed=1;html=0;rounded=0;fontSize=11;" target="u9" value="&lt;&lt;extend&gt;&gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="u24" edge="1" parent="1" source="u11" style="endArrow=open;endSize=12;dashed=1;html=0;rounded=0;fontSize=11;" target="u9" value="&lt;&lt;extend&gt;&gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
