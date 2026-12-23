@@ -17,7 +17,7 @@ FastAPI server with PostgreSQL. What the API offers: [docs/api.md](../docs/api.m
 | `app/security.py` | Password hashing and session tokens |
 | `app/schemas.py` | Request and response bodies |
 | `app/api/` | Routes and the logged-in-user dependency |
-| `app/planner/` | Exercise catalogue (`data/exercises.json`) and the next-workout rules (`workout.py`, template in `data/demo_workout.json`); no web or database code |
+| `app/planner/` | Exercise catalogue (`data/exercises.json`) and the next-workout rules (`workout.py`, template in `data/demo_workout.json`), weekly volume and recovery per muscle group (`volume.py`); no web or database code |
 | `migrations/` | Alembic migrations, the only way the schema changes |
 | `tests/unit/` | Tests without a database |
 | `tests/integration/` | Tests through the HTTP API against PostgreSQL |
