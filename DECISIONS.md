@@ -143,6 +143,20 @@ Docker during development and later on a small Azure for Students server.
   which tells anyone that the address has an account; login does not. Accepted, as a sign-up form
   that hid it would need e-mail confirmation first, which is not in scope yet.
 
+### 9. Temporary stand-ins for the first demo (KAN-24)
+
+- **Date:** 2026-12-21
+- **Decision:** until the setup screen (KAN-6) exists, every new account gets a starter schedule
+  on sign-up: three days a week at 18:00 at "Campus Gym", the first of them on the day of sign-up
+  (UTC), the same schedule the demo accounts get. Until the character stats exist (KAN-58), the
+  workout summary shows XP as 1 XP per 10 kg lifted, worked out in the frontend from the
+  summary's total and not stored.
+- **Why:** the end-of-semester demo shows sign-up, then a ready workout, then XP. Without a
+  schedule a new account sees "No training days set yet" and cannot open a workout; without XP
+  the game side of the app is not visible at all.
+- **Alternatives:** demo only with the seeded accounts (no live sign-up); build KAN-6 and KAN-58
+  now (too big for the time left in Sprint 6). Both stand-ins are removed by those issues.
+
 ### 10. How the character stats are worked out (KAN-58)
 
 - **Date:** 2026-12-22

@@ -134,6 +134,14 @@ button.link {
   font-weight: 600;
 }
 
+/* XP earned, the first thing the summary shows */
+.xp {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #2e7d32;
+}
+
 .exercises {
   margin: 0;
   padding-left: 20px;
@@ -180,126 +188,64 @@ button.link {
   font-weight: 500;
 }
 
-/* Body map (KAN-10): two figures side by side, muscles coloured by weekly volume */
-.body-map {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  padding: 12px;
+/* Rest between sets (KAN-92): countdown ring, then "Skip rest" and "+30 s". */
+.rest {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
   border-radius: 12px;
   background: #fff;
 }
 
-.body-map figure {
+.rest h2 {
   margin: 0;
-  text-align: center;
 }
 
-.body-map svg {
+.rest-ring {
+  position: relative;
+  width: 160px;
+  height: 160px;
+}
+
+.rest-ring svg {
   width: 100%;
-  height: auto;
+  height: 100%;
+  transform: rotate(-90deg); /* the ring empties clockwise from the top */
 }
 
-.body-map figcaption {
-  font-size: 0.875rem;
-  color: #555;
+.rest-ring circle {
+  fill: none;
+  stroke-width: 10;
 }
 
-.silhouette {
-  fill: #eef0f3;
+.rest-ring-track {
+  stroke: #e3e6ea;
 }
 
-.muscle {
-  cursor: pointer;
-  stroke: #fff;
-  stroke-width: 2;
+.rest-ring-left {
+  stroke: #1f6feb;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.25s linear;
 }
 
-.muscle:focus {
-  outline: none;
-}
-
-.muscle:focus-visible {
-  stroke: #4c8dff;
-  stroke-width: 4;
-}
-
-.muscle.recovering {
-  stroke: #b45309;
-  stroke-dasharray: 4 3;
-  stroke-width: 2.5;
-}
-
-.muscle.selected {
-  stroke: #1a1a1a;
-  stroke-dasharray: none;
-  stroke-width: 4;
-}
-
-/* Volume against the weekly target: one green scale, lighter for less */
-.level-none {
-  fill: #d9dce1;
-  background: #d9dce1;
-}
-
-.level-low {
-  fill: #c8e6c9;
-  background: #c8e6c9;
-}
-
-.level-half {
-  fill: #66bb6a;
-  background: #66bb6a;
-}
-
-.level-done {
-  fill: #2e7d32;
-  background: #2e7d32;
-}
-
-.muscle-detail p {
-  margin: 0;
-}
-
-.legend,
-.muscle-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.rest-time {
+  position: absolute;
+  inset: 0;
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.9375rem;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
-.muscle-list li {
+.rest-actions {
   display: grid;
-  grid-template-columns: 16px 1fr;
-  column-gap: 8px;
-  align-items: center;
-}
-
-.muscle-list li span:last-child {
-  grid-column: 2;
-  color: #555;
-}
-
-.legend li {
-  display: flex;
-  align-items: center;
+  grid-template-columns: 2fr 1fr;
   gap: 8px;
-}
-
-.swatch {
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  border-radius: 4px;
-}
-
-.swatch.recovering {
-  border: 2px dashed #b45309;
-  background: transparent;
+  width: 100%;
 }
 
 /* Character screen (KAN-29). */

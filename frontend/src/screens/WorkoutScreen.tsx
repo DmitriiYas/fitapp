@@ -1,6 +1,14 @@
-import { useEffect, useState } from 'react'
-import { finishWorkout, prepareNextWorkout, type Workout, type WorkoutSummary } from '../api'
+import { useCallback, useEffect, useState } from 'react'
+import {
+  finishWorkout,
+  prepareNextWorkout,
+  type LoggedSet,
+  type Workout,
+  type WorkoutSummary,
+} from '../api'
+import RestTimer from '../components/RestTimer'
 import SetControls from '../components/SetControls'
+import { restEndsAt } from '../restTimer'
 import { currentStep, progress, withLoggedSet } from '../workoutMode'
 
 type Props = {
@@ -13,6 +21,7 @@ type Loaded = { state: 'loading' } | { state: 'error' } | { state: 'ready'; work
 // One-tap workout mode (KAN-8): one set at a time, each recorded with one tap. "Too easy" or
 // "too hard" moves the next set's weight one step. After the last set one tap finishes the
 // workout and opens the summary. A reloaded page carries on from the first set not yet done.
+// Between sets a rest countdown runs (KAN-92).
 export default function WorkoutScreen({ onBack, onFinished }: Props) {
   const [loaded, setLoaded] = useState<Loaded>({ state: 'loading' })
 
@@ -62,13 +71,32 @@ type ModeProps = {
 function WorkoutMode({ workout, onChange, onFinished }: ModeProps) {
   const step = currentStep(workout)
   const { done, total } = progress(workout)
+  // When the rest before the next set ends; null while a set is shown.
+  const [restEndsAtMs, setRestEndsAtMs] = useState<number | null>(null)
+  // Stable, so the timer's "rest over" effect runs once when it reaches zero.
+  const endRest = useCallback(() => setRestEndsAtMs(null), [])
+
+  function recorded(set: LoggedSet) {
+    const next = withLoggedSet(workout, set)
+    onChange(next)
+    // No rest after the last set: the finish button comes straight away.
+    if (currentStep(next)) setRestEndsAtMs(restEndsAt(Date.now()))
+  }
 
   return (
     <>
       <p className="hint" aria-label="Progress">
         {done} of {total} sets done
       </p>
-      {step ? (
+      {step && restEndsAtMs !== null && (
+        <RestTimer
+          endsAtMs={restEndsAtMs}
+          upNext={`${step.exercise.exercise_name} · set ${step.setNumber} · ${step.weightKg} kg`}
+          onEndsAtChange={setRestEndsAtMs}
+          onDone={endRest}
+        />
+      )}
+      {step && restEndsAtMs === null && (
         <section className="current-set" aria-label="Current set">
           <h2>{step.exercise.exercise_name}</h2>
           <p className="hint">{step.exercise.explanation}</p>
@@ -78,12 +106,11 @@ function WorkoutMode({ workout, onChange, onFinished }: ModeProps) {
             exercise={step.exercise}
             setNumber={step.setNumber}
             startWeightKg={step.weightKg}
-            onRecorded={(set) => onChange(withLoggedSet(workout, set))}
+            onRecorded={recorded}
           />
         </section>
-      ) : (
-        <FinishButton onFinished={onFinished} />
       )}
+      {!step && <FinishButton onFinished={onFinished} />}
     </>
   )
 }
