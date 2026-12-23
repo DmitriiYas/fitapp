@@ -248,6 +248,128 @@ button.link {
   width: 100%;
 }
 
+/* Body map (KAN-10): two figures side by side, muscles coloured by weekly volume */
+.body-map {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.body-map figure {
+  margin: 0;
+  text-align: center;
+}
+
+.body-map svg {
+  width: 100%;
+  height: auto;
+}
+
+.body-map figcaption {
+  font-size: 0.875rem;
+  color: #555;
+}
+
+.silhouette {
+  fill: #eef0f3;
+}
+
+.muscle {
+  cursor: pointer;
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.muscle:focus {
+  outline: none;
+}
+
+.muscle:focus-visible {
+  stroke: #4c8dff;
+  stroke-width: 4;
+}
+
+.muscle.recovering {
+  stroke: #b45309;
+  stroke-dasharray: 4 3;
+  stroke-width: 2.5;
+}
+
+.muscle.selected {
+  stroke: #1a1a1a;
+  stroke-dasharray: none;
+  stroke-width: 4;
+}
+
+/* Volume against the weekly target: one green scale, lighter for less */
+.level-none {
+  fill: #d9dce1;
+  background: #d9dce1;
+}
+
+.level-low {
+  fill: #c8e6c9;
+  background: #c8e6c9;
+}
+
+.level-half {
+  fill: #66bb6a;
+  background: #66bb6a;
+}
+
+.level-done {
+  fill: #2e7d32;
+  background: #2e7d32;
+}
+
+.muscle-detail p {
+  margin: 0;
+}
+
+.legend,
+.muscle-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9375rem;
+}
+
+.muscle-list li {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  column-gap: 8px;
+  align-items: center;
+}
+
+.muscle-list li span:last-child {
+  grid-column: 2;
+  color: #555;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+
+.swatch.recovering {
+  border: 2px dashed #b45309;
+  background: transparent;
+}
+
 /* Character screen (KAN-29). */
 .character-card {
   flex-direction: row;
