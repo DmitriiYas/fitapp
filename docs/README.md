@@ -2,6 +2,7 @@
 
 | File | What it covers |
 |---|---|
+| [demo.md](demo.md) | How to start the app for a demo and the demo script |
 | [workflow.md](workflow.md) | Jira, branches and pull requests |
 | [er-diagram.md](er-diagram.md) | Database schema: tables, key fields and relations |
 | [planner-spec.md](planner-spec.md) | Planner rules with worked examples (draft) |
