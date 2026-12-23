@@ -1,6 +1,6 @@
 """The demo seed script creates both demo accounts and can be run again."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from pydantic import SecretStr
@@ -10,10 +10,12 @@ from app.models import LoggedSet, TrainingDay, User, Workout, WorkoutStatus
 from app.planner.workout import load_template
 from app.schedule import STARTER_GYM
 from app.seed import (
-    LAST_WORKOUT_AGE,
+    HISTORY_WEEKS,
+    MISSED_REPS,
     NEW_USER_EMAIL,
     RETURNING_USER_EMAIL,
     SeedError,
+    history_start_times,
     seed,
 )
 from tests.integration.helpers import log_in, register_and_log_in
@@ -53,29 +55,41 @@ def test_the_new_demo_user_has_nothing_logged(make_client):
 
 
 @pytest.mark.usefixtures('seeded')
-def test_the_returning_demo_user_did_last_weeks_workout_in_full(db_session_factory):
+def test_the_returning_demo_user_has_six_weeks_of_finished_workouts(db_session_factory):
+    template = load_template()
     with db_session_factory() as db:
         user = db.scalar(select(User).where(User.email == RETURNING_USER_EMAIL))
-        workout = db.scalar(select(Workout).where(Workout.user_id == user.id))
+        workouts = db.scalars(select(Workout).where(Workout.user_id == user.id)).all()
         sets = db.scalars(select(LoggedSet).where(LoggedSet.user_id == user.id)).all()
 
-    assert workout.status == WorkoutStatus.DONE
-    assert workout.planned_for == NOW - LAST_WORKOUT_AGE
-    assert workout.finished_at < NOW
-    assert len(sets) == len(load_template().exercises) * load_template().sets
-    assert {logged_set.exercise_id for logged_set in sets} == set(load_template().exercises)
-    assert all(logged_set.reps == load_template().target_reps for logged_set in sets)
+    assert len(workouts) == 3 * HISTORY_WEEKS
+    assert all(workout.status == WorkoutStatus.DONE for workout in workouts)
+    assert all(workout.finished_at < NOW for workout in workouts)
+    assert min(workout.planned_for for workout in workouts) > NOW - timedelta(weeks=HISTORY_WEEKS)
+    assert len(sets) == len(workouts) * len(template.exercises) * template.sets
+    assert {logged_set.reps for logged_set in sets} == {
+        template.target_reps,
+        template.target_reps - MISSED_REPS,
+    }
+
+
+def test_the_history_is_oldest_first_and_in_the_past():
+    times = history_start_times(NOW)
+
+    assert times == sorted(times)
+    assert times[-1] < NOW
 
 
 @pytest.mark.usefixtures('seeded')
-def test_the_returning_demo_user_gets_a_heavier_workout(make_client):
+def test_the_returning_demo_user_gets_heavier_weights_from_the_history(make_client):
     client = make_client()
     log_in(client, RETURNING_USER_EMAIL, DEMO_PASSWORD)
 
     exercises = client.post('/api/workouts/next').json()['exercises']
 
     assert all('you did all' in exercise['explanation'] for exercise in exercises)
-    assert exercises[0]['weight_kg'] == 45
+    # 18 workouts from 40 kg; the 6 short ones hold the weight, the other 12 add 5 kg each.
+    assert exercises[0]['weight_kg'] == 100
 
 
 @pytest.mark.usefixtures('seeded')
@@ -99,10 +113,10 @@ def test_running_again_recreates_the_demo_accounts_and_keeps_other_users(
             seed(db, demo_settings, now=NOW)
 
     assert count(db_session_factory, User) == 3
-    assert count(db_session_factory, Workout) == 1
+    assert count(db_session_factory, Workout) == 3 * HISTORY_WEEKS
     assert (
         count(db_session_factory, LoggedSet)
-        == len(load_template().exercises) * load_template().sets
+        == 3 * HISTORY_WEEKS * len(load_template().exercises) * load_template().sets
     )
     assert count(db_session_factory, TrainingDay) == 9  # three each, Ada's starter days kept
 

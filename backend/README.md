@@ -55,8 +55,8 @@ docker compose exec backend python -m app.seed
 ```
 
 Without Docker, run `python -m app.seed` from `backend/`. It creates
-`demo.new@example.com` (nothing logged yet) and `demo.returning@example.com` (last week's workout
-logged in full), both with that password. Both get the starter schedule that every new account
+`demo.new@example.com` (nothing logged yet) and `demo.returning@example.com` (six weeks of
+made-up workouts, three a week), both with that password. Both get the starter schedule that every new account
 gets (DECISIONS.md, entry 9): 18:00 at "Campus Gym" on the day the script runs (in UTC) and two
 and four days later, so the home screen offers today's workout. Running it again deletes and recreates only these two
 accounts, so every demo starts from the same state.
