@@ -31,6 +31,8 @@ const workout = (...exercises: PlannedExercise[]): Workout => ({
   id: 1,
   planned_for: '2026-12-21T15:00:00Z',
   status: 'planned',
+  started_at: null,
+  finished_at: null,
   exercises,
 })
 

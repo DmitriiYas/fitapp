@@ -54,11 +54,13 @@ npm run build
 | `src/setFeedback.ts` | Rules of the per-set buttons: lower the weight, what one tap records |
 | `src/muscles.ts` | Names of the 13 muscle groups and how the body map colours weekly volume and shows recovery |
 | `src/components/BodyMap.tsx` | Front and back body outline, one tappable shape per muscle group (KAN-10) |
+| `src/progress.ts` | Workout history and per-exercise progress: top weight and estimated one-rep max per workout (KAN-11) |
+| `src/components/ProgressChart.tsx` | Line chart of one exercise's progress, drawn as plain SVG |
 | `src/character.ts` | How the character screen shows levels, XP, titles and fatigue (KAN-29) |
 | `src/components/Avatar.tsx` | The character's figure; it fills out with muscle levels and changes outfit with each title |
 | `src/summary.ts` | How the summary after the last set lists sets and totals |
 | `src/restTimer.ts` | Rest between sets: length, "+30 s", seconds left |
 | `src/components/RestTimer.tsx` | Rest countdown ring between sets, with "Skip rest" and "+30 s" |
 | `src/components/SetControls.tsx` | One set in workout mode: Done, Too easy, Too hard, Lower weight |
-| `src/screens/` | Sign-up, login, home (next workout: when and where), today's workout, the summary after the last set, this week's muscles on a body map, and the character with its levels and strength |
+| `src/screens/` | Sign-up, login, home (next workout: when and where), today's workout, the summary after the last set, this week's muscles on a body map, the character with its levels and strength, and past workouts with progress charts |
 | `src/App.tsx` | Picks the screen: logged-in screen if the session cookie is valid, login otherwise |
