@@ -157,6 +157,22 @@ Docker during development and later on a small Azure for Students server.
 - **Alternatives:** demo only with the seeded accounts (no live sign-up); build KAN-6 and KAN-58
   now (too big for the time left in Sprint 6). Both stand-ins are removed by those issues.
 
+### 10. How the character stats are worked out (KAN-58)
+
+- **Date:** 2026-12-22
+- **Decision:** the stats are worked out from the log on every read and never stored. XP is
+  1 per 10 kg moved, the rate the summary already shows. Levels follow a square curve: the
+  character's level n starts at 100 × (n − 1)² XP, a muscle group's level n at 5 × (n − 1)² sets
+  (secondary muscles count half, as in weekly volume). Strength per exercise is the best
+  estimated one-rep max (Epley: weight × (1 + reps / 30)). Fatigue per muscle group is
+  100 minus its recovery percent from KAN-44.
+- **Why:** a square curve makes early levels come quickly and later ones slower, so a new user
+  sees progress in the first week. Working the stats out on read means they change with every
+  logged set and need no migration; the log is small enough per user.
+- **Alternatives:** store the stats and update them per set (needs a migration and can drift from
+  the log); a linear curve (levels come too fast after a few months). The numbers are tunable
+  constants in `app/planner/character.py`.
+
 ### Still open, for later issues
 
 These do not block KAN-15 and are better decided when their feature starts:
