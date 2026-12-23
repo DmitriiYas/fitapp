@@ -4,11 +4,24 @@ There is deliberately no route taking a user id: every route acts on the session
 so one user has no way to address another user's data.
 """
 
+from datetime import UTC, datetime
+
 from fastapi import APIRouter, HTTPException, status
 
 from app.accounts import EmailAlreadyRegistered
-from app.api.dependencies import AccountServiceDep, CurrentUserDep, ScheduleServiceDep
-from app.schemas import ErrorResponse, TrainingDayResponse, UpdateMeRequest, UserResponse
+from app.api.dependencies import (
+    AccountServiceDep,
+    CurrentUserDep,
+    ScheduleServiceDep,
+    WorkoutServiceDep,
+)
+from app.schemas import (
+    ErrorResponse,
+    MuscleStatusResponse,
+    TrainingDayResponse,
+    UpdateMeRequest,
+    UserResponse,
+)
 
 router = APIRouter(
     prefix='/users',
@@ -41,3 +54,12 @@ def read_my_training_days(
 ) -> list[TrainingDayResponse]:
     """Return the weekdays the user trains on, Monday first; empty when no schedule is set."""
     return [TrainingDayResponse.model_validate(day) for day in schedule.training_days(user)]
+
+
+@router.get('/me/muscles')
+def read_my_muscles(
+    user: CurrentUserDep, workouts: WorkoutServiceDep
+) -> list[MuscleStatusResponse]:
+    """Return weekly sets and recovery for each of the 13 muscle groups, from the user's log."""
+    statuses = workouts.muscle_statuses(user, now=datetime.now(UTC))
+    return [MuscleStatusResponse.model_validate(status_) for status_ in statuses]

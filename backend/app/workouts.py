@@ -22,7 +22,7 @@ from app.models import (
     Workout,
     WorkoutStatus,
 )
-from app.planner import catalogue
+from app.planner import catalogue, volume
 from app.planner import workout as planner
 from app.planner.catalogue import Exercise
 from app.repositories import WorkoutRepository
@@ -140,6 +140,14 @@ class WorkoutService:
             for logged_set in planned.logged_sets
         ]
         return WorkoutSummary(workout=workout, sets=sets)
+
+    def muscle_statuses(self, user: User, *, now: datetime) -> list[volume.MuscleStatus]:
+        """Weekly sets and recovery of all 13 muscle groups, from everything the user logged."""
+        sets = [
+            volume.DoneSet(exercise_id=logged_set.exercise_id, performed_at=logged_set.performed_at)
+            for logged_set in self._workouts.logged_sets(user.id)
+        ]
+        return volume.muscle_statuses(sets, self._exercises, now=now)
 
     def _plan(self, user: User) -> tuple[planner.PlannedExercise, ...]:
         """The exercises of the next workout, planned from everything the user has logged."""

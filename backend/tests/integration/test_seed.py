@@ -8,8 +8,8 @@ from sqlalchemy import func, select
 
 from app.models import LoggedSet, TrainingDay, User, Workout, WorkoutStatus
 from app.planner.workout import load_template
+from app.schedule import STARTER_GYM
 from app.seed import (
-    DEMO_GYM,
     LAST_WORKOUT_AGE,
     NEW_USER_EMAIL,
     RETURNING_USER_EMAIL,
@@ -87,7 +87,7 @@ def test_both_demo_users_train_today_and_two_more_days(make_client):
         days = client.get('/api/users/me/training-days').json()
 
         assert [day['weekday'] for day in days] == [2, 4, 7]  # NOW is a Sunday: Sun, Tue, Thu
-        assert {(day['start_time'], day['gym']) for day in days} == {('18:00:00', DEMO_GYM)}
+        assert {(day['start_time'], day['gym']) for day in days} == {('18:00:00', STARTER_GYM)}
 
 
 def test_running_again_recreates_the_demo_accounts_and_keeps_other_users(
@@ -104,7 +104,7 @@ def test_running_again_recreates_the_demo_accounts_and_keeps_other_users(
         count(db_session_factory, LoggedSet)
         == len(load_template().exercises) * load_template().sets
     )
-    assert count(db_session_factory, TrainingDay) == 6
+    assert count(db_session_factory, TrainingDay) == 9  # three each, Ada's starter days kept
 
 
 @pytest.mark.parametrize('password', [None, 'short'])
