@@ -32,3 +32,12 @@ export function describeTotals(setCount: number, totalKg: number): string {
   const sets = setCount === 1 ? '1 set' : `${setCount} sets`
   return `${sets} · ${Math.round(totalKg * 100) / 100} kg lifted`
 }
+
+// Temporary XP rule until the character stats exist (KAN-58): 1 XP per 10 kg lifted, so XP grows
+// with training volume as the proposal describes. DECISIONS.md, entry 9.
+export const KG_PER_XP = 10
+
+// "+306 XP"; never negative, and whole points only.
+export function describeXp(totalKg: number): string {
+  return `+${Math.max(0, Math.floor(totalKg / KG_PER_XP))} XP`
+}
