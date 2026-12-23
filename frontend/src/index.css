@@ -187,3 +187,63 @@ button.link {
   color: #1a7f37;
   font-weight: 500;
 }
+
+/* Rest between sets (KAN-92): countdown ring, then "Skip rest" and "+30 s". */
+.rest {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.rest h2 {
+  margin: 0;
+}
+
+.rest-ring {
+  position: relative;
+  width: 160px;
+  height: 160px;
+}
+
+.rest-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg); /* the ring empties clockwise from the top */
+}
+
+.rest-ring circle {
+  fill: none;
+  stroke-width: 10;
+}
+
+.rest-ring-track {
+  stroke: #e3e6ea;
+}
+
+.rest-ring-left {
+  stroke: #1f6feb;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.25s linear;
+}
+
+.rest-time {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rest-actions {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 8px;
+  width: 100%;
+}

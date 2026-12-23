@@ -53,6 +53,8 @@ npm run build
 | `src/schedule.ts` | Works out the next training day from the schedule and the browser's clock |
 | `src/setFeedback.ts` | Rules of the per-set buttons: lower the weight, what one tap records |
 | `src/summary.ts` | How the summary after the last set lists sets and totals |
+| `src/restTimer.ts` | Rest between sets: length, "+30 s", seconds left |
+| `src/components/RestTimer.tsx` | Rest countdown ring between sets, with "Skip rest" and "+30 s" |
 | `src/components/SetControls.tsx` | One set in workout mode: Done, Too easy, Too hard, Lower weight |
 | `src/screens/` | Sign-up, login, home (next workout: when and where), today's workout and the summary after the last set |
 | `src/App.tsx` | Picks the screen: logged-in screen if the session cookie is valid, login otherwise |
