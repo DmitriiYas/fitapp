@@ -5,6 +5,12 @@ screens (KAN-88), and a home screen that shows when and where the next workout i
 today's workout on a training day (KAN-38). The installable PWA and offline use
 come in later issues.
 
+## Run with Docker
+
+`docker compose up --build` in `backend/` also builds this app and serves it on
+<http://localhost:5173> (see `backend/README.md`). nginx (`nginx.conf`) forwards `/api/*` to the
+backend there, as the dev server does below.
+
 ## Run locally
 
 Start the backend first (see `backend/README.md`), then:
@@ -49,6 +55,8 @@ npm run build
 | `src/muscles.ts` | Names of the 13 muscle groups and how the body map colours weekly volume and shows recovery |
 | `src/components/BodyMap.tsx` | Front and back body outline, one tappable shape per muscle group (KAN-10) |
 | `src/summary.ts` | How the summary after the last set lists sets and totals |
+| `src/restTimer.ts` | Rest between sets: length, "+30 s", seconds left |
+| `src/components/RestTimer.tsx` | Rest countdown ring between sets, with "Skip rest" and "+30 s" |
 | `src/components/SetControls.tsx` | One set in workout mode: Done, Too easy, Too hard, Lower weight |
 | `src/screens/` | Sign-up, login, home (next workout: when and where), today's workout, the summary after the last set, and this week's muscles on a body map |
 | `src/App.tsx` | Picks the screen: logged-in screen if the session cookie is valid, login otherwise |

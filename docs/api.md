@@ -18,7 +18,7 @@ Passwords are stored as Argon2id hashes, never in plain text.
 
 | Method and path | Needs login | Request body | Success | Errors |
 |---|---|---|---|---|
-| `POST /api/auth/register` | no | `RegisterRequest` | `201` `UserResponse` | `409` e-mail taken, `422` invalid or age not confirmed |
+| `POST /api/auth/register` | no | `RegisterRequest` | `201` `UserResponse`; the account gets the starter schedule (DECISIONS.md, entry 9) | `409` e-mail taken, `422` invalid or age not confirmed |
 | `POST /api/auth/login` | no | `LoginRequest` | `204`, sets the cookie | `401` wrong e-mail or password, `422` invalid |
 | `POST /api/auth/logout` | no | none | `204`, clears the cookie | none |
 | `GET /api/users/me` | yes | none | `200` `UserResponse` | `401` |

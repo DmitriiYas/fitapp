@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchTrainingDays, type WorkoutSummary } from '../api'
 import { describeNextSession, nextSessionAfterToday, type NextSession } from '../schedule'
-import { describeSets, describeTotals, groupByExercise } from '../summary'
+import { describeSets, describeTotals, describeXp, groupByExercise } from '../summary'
 
 type Props = {
   // What `finishWorkout()` returned after the last set.
@@ -33,6 +33,7 @@ export default function SummaryScreen({ summary, onDone }: Props) {
   return (
     <main className="screen">
       <h1>Workout done</h1>
+      <p className="xp">{describeXp(summary.total_kg)}</p>
       <p className="plan-when">{describeTotals(summary.set_count, summary.total_kg)}</p>
       <ul className="exercises" aria-label="Sets done">
         {groupByExercise(summary.sets).map((exercise) => (
