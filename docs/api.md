@@ -30,6 +30,7 @@ Passwords are stored as Argon2id hashes, never in plain text.
 | `POST /api/workouts/next` | yes | none | `201` `WorkoutResponse` planned now, or `200` the one already planned | `401` |
 | `POST /api/workouts/next/sets` | yes | `RecordSetRequest` | `201` `LoggedSetResponse` | `401`, `404` nothing planned or exercise not in it, `422` invalid |
 | `POST /api/workouts/next/finish` | yes | none | `200` `WorkoutSummaryResponse` | `401`, `404` nothing planned |
+| `GET /api/workouts/history` | yes | none | `200` list of `WorkoutResponse`: the latest finished workouts (`HISTORY_LIMIT`, default 50), newest first | `401` |
 
 Routes about a user always act on the logged-in user and never take a user id, so there is no
 way to ask for someone else's data.
