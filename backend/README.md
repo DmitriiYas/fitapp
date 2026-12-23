@@ -17,7 +17,7 @@ FastAPI server with PostgreSQL. What the API offers: [docs/api.md](../docs/api.m
 | `app/security.py` | Password hashing and session tokens |
 | `app/schemas.py` | Request and response bodies |
 | `app/api/` | Routes and the logged-in-user dependency |
-| `app/planner/` | Exercise catalogue (`data/exercises.json`) and the next-workout rules (`workout.py`, template in `data/demo_workout.json`); no web or database code |
+| `app/planner/` | Exercise catalogue (`data/exercises.json`) and the next-workout rules (`workout.py`, template in `data/demo_workout.json`), weekly volume and recovery per muscle group (`volume.py`); no web or database code |
 | `migrations/` | Alembic migrations, the only way the schema changes |
 | `tests/unit/` | Tests without a database |
 | `tests/integration/` | Tests through the HTTP API against PostgreSQL |
@@ -30,8 +30,8 @@ cp .env.example .env        # then change the password
 docker compose up --build
 ```
 
-The API is on <http://localhost:8000/api/docs>. The backend container applies migrations on
-start. For local http testing set `SESSION_COOKIE_SECURE=false` in `.env`.
+This starts the database, the API and the frontend. The app is on <http://localhost:5173>, the
+API on <http://localhost:8000/api/docs>. The backend container applies migrations on start. For local http testing set `SESSION_COOKIE_SECURE=false` in `.env`.
 
 ## Run without Docker
 
@@ -56,8 +56,9 @@ docker compose exec backend python -m app.seed
 
 Without Docker, run `python -m app.seed` from `backend/`. It creates
 `demo.new@example.com` (nothing logged yet) and `demo.returning@example.com` (last week's workout
-logged in full), both with that password. Both train at 18:00 at "Campus Gym" on the day the
-script runs (in UTC) and two and four days later, so the home screen offers today's workout. Running it again deletes and recreates only these two
+logged in full), both with that password. Both get the starter schedule that every new account
+gets (DECISIONS.md, entry 9): 18:00 at "Campus Gym" on the day the script runs (in UTC) and two
+and four days later, so the home screen offers today's workout. Running it again deletes and recreates only these two
 accounts, so every demo starts from the same state.
 
 ## Tests and lint

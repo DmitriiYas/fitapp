@@ -1,0 +1,128 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Class diagram" id="0">
+    <mxGraphModel dx="922" dy="790" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c3" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#1f6feb;" value="AccountService" vertex="1">
+          <mxGeometry height="170" width="260" x="20" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" parent="c3" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=0;" value="" vertex="1">
+          <mxGeometry height="28" width="260" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" parent="c3" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;" value="" vertex="1">
+          <mxGeometry height="8" width="260" y="54" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" parent="c3" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=0;" value="+ register(email, password) : User&#xa;+ log_in(email, password) : str&#xa;+ log_out(token)&#xa;+ find_logged_in_user(token) : User&#xa;+ change_email(user, email)" vertex="1">
+          <mxGeometry height="108" width="260" y="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#1f6feb;" value="ScheduleService" vertex="1">
+          <mxGeometry height="110" width="270" x="300" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" parent="c7" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=0;" value="" vertex="1">
+          <mxGeometry height="28" width="270" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" parent="c7" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;" value="" vertex="1">
+          <mxGeometry height="8" width="270" y="54" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" parent="c7" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=0;" value="+ training_days(user) : list&lt;TrainingDay&gt;&#xa;+ set_training_days(user, days)" vertex="1">
+          <mxGeometry height="48" width="270" y="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#1f6feb;" value="WorkoutService" vertex="1">
+          <mxGeometry height="190" width="440" x="600" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" parent="c11" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=0;" value="" vertex="1">
+          <mxGeometry height="28" width="440" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" parent="c11" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;" value="" vertex="1">
+          <mxGeometry height="8" width="440" y="54" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" parent="c11" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=0;" value="+ prepare_next(user, now) : Workout&#xa;+ record_set(user, planned_exercise_id, weight_kg, reps, rating) : LoggedSet&#xa;+ finish_next(user, now) : WorkoutSummary&#xa;+ history(user) : list&lt;Workout&gt;&#xa;+ muscle_statuses(user) : list&lt;MuscleStatus&gt;&#xa;+ character(user) : Character" vertex="1">
+          <mxGeometry height="128" width="440" y="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#1f6feb;" value="WorkoutSummary" vertex="1">
+          <mxGeometry height="110" width="230" x="300" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="c16" parent="c15" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=0;" value="+ workout : Workout&#xa;+ sets : list&lt;LoggedSet&gt;" vertex="1">
+          <mxGeometry height="48" width="230" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="c17" parent="c15" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;" value="" vertex="1">
+          <mxGeometry height="8" width="230" y="74" as="geometry" />
+        </mxCell>
+        <mxCell id="c18" parent="c15" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=0;" value="+ total_kg() : Decimal" vertex="1">
+          <mxGeometry height="28" width="230" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="c19" parent="1" style="shape=folder;fontStyle=1;spacingTop=10;tabWidth=80;tabHeight=20;tabPosition=left;html=0;align=left;verticalAlign=top;spacingLeft=8;fillColor=none;strokeColor=#333333;" value="planner" vertex="1">
+          <mxGeometry height="380" width="1000" x="560" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="c20" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#1f6feb;" value="WorkoutTemplate" vertex="1">
+          <mxGeometry height="102" width="190" x="580" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="c21" parent="c20" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=0;" value="+ exercises : tuple&lt;str&gt;&#xa;+ sets : int&#xa;+ target_reps : int" vertex="1">
+          <mxGeometry height="68" width="190" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="c22" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#1f6feb;" value="Exercise" vertex="1">
+          <mxGeometry height="136" width="200" x="790" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="c23" parent="c22" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=0;" value="+ id : str&#xa;+ name : str&#xa;+ equipment : str&#xa;+ start_weight_kg : float&#xa;+ weight_step_kg : float&#xa;+ equivalents : tuple&lt;str&gt;" vertex="1">
+          <mxGeometry height="110" width="200" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="c24" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#1f6feb;" value="Character" vertex="1">
+          <mxGeometry height="102" width="220" x="1010" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="c25" parent="c24" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=0;" value="+ xp : int&#xa;+ level : Level&#xa;+ muscles : list&lt;MuscleStats&gt;" vertex="1">
+          <mxGeometry height="68" width="220" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="c26" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#1f6feb;" value="MuscleStatus" vertex="1">
+          <mxGeometry height="130" width="220" x="1250" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="c27" parent="c26" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=0;" value="+ group : MuscleGroup&#xa;+ weekly_sets : float&#xa;+ recovery_percent : int" vertex="1">
+          <mxGeometry height="68" width="220" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="c28" parent="c26" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;" value="" vertex="1">
+          <mxGeometry height="8" width="220" y="94" as="geometry" />
+        </mxCell>
+        <mxCell id="c29" parent="c26" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=0;" value="+ recovered() : bool" vertex="1">
+          <mxGeometry height="28" width="220" y="102" as="geometry" />
+        </mxCell>
+        <mxCell id="c30" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#1f6feb;" value="&lt;&lt;enumeration&gt;&gt;&#xa;MuscleGroup" vertex="1">
+          <mxGeometry height="128" width="170" x="1070" y="540" as="geometry" />
+        </mxCell>
+        <mxCell id="c31" parent="c30" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=0;" value="CHEST&#xa;LATS&#xa;QUADRICEPS&#xa;..." vertex="1">
+          <mxGeometry height="88" width="170" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c32" edge="1" parent="1" source="c11" style="endArrow=open;endSize=12;html=0;rounded=0;dashed=1;" target="c15" value="returns">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c33" edge="1" parent="1" source="c11" style="endArrow=open;endSize=12;html=0;rounded=0;dashed=1;" target="c20" value="plans from">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c34" edge="1" parent="1" source="c11" style="endArrow=open;endSize=12;html=0;rounded=0;dashed=1;" target="c22" value="looks up">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c35" edge="1" parent="1" source="c11" style="endArrow=open;endSize=12;html=0;rounded=0;dashed=1;" target="c24" value="computes">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c36" edge="1" parent="1" source="c11" style="endArrow=open;endSize=12;html=0;rounded=0;dashed=1;" target="c26" value="computes">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c37" edge="1" parent="1" source="c22" style="endArrow=open;endSize=12;html=0;rounded=0;" target="c30" value="trains">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c38" connectable="0" parent="c37" style="edgeLabel;resizable=0;html=0;align=center;verticalAlign=middle;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-0.8" as="geometry">
+            <mxPoint y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c39" connectable="0" parent="c37" style="edgeLabel;resizable=0;html=0;align=center;verticalAlign=middle;" value="1..*" vertex="1">
+          <mxGeometry relative="1" x="0.8" as="geometry">
+            <mxPoint y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c40" edge="1" parent="1" source="c26" style="endArrow=open;endSize=12;html=0;rounded=0;" target="c30" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

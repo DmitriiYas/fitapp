@@ -18,12 +18,13 @@ Passwords are stored as Argon2id hashes, never in plain text.
 
 | Method and path | Needs login | Request body | Success | Errors |
 |---|---|---|---|---|
-| `POST /api/auth/register` | no | `RegisterRequest` | `201` `UserResponse` | `409` e-mail taken, `422` invalid or age not confirmed |
+| `POST /api/auth/register` | no | `RegisterRequest` | `201` `UserResponse`; the account gets the starter schedule (DECISIONS.md, entry 9) | `409` e-mail taken, `422` invalid or age not confirmed |
 | `POST /api/auth/login` | no | `LoginRequest` | `204`, sets the cookie | `401` wrong e-mail or password, `422` invalid |
 | `POST /api/auth/logout` | no | none | `204`, clears the cookie | none |
 | `GET /api/users/me` | yes | none | `200` `UserResponse` | `401` |
 | `PATCH /api/users/me` | yes | `UpdateMeRequest` | `200` `UserResponse` | `401`, `409` e-mail taken, `422` invalid |
 | `GET /api/users/me/training-days` | yes | none | `200` `TrainingDayResponse[]`, Monday first; `[]` when no schedule is set | `401` |
+| `GET /api/users/me/muscles` | yes | none | `200` `MuscleStatusResponse[]`: all 13 muscle groups with weighted sets of the last 7 days, the weekly target and recovery (planner spec rules 7 and 8) | `401` |
 | `GET /api/workouts/next` | yes | none | `200` `WorkoutResponse` | `401`, `404` nothing planned |
 | `POST /api/workouts/next` | yes | none | `201` `WorkoutResponse` planned now, or `200` the one already planned | `401` |
 | `POST /api/workouts/next/sets` | yes | `RecordSetRequest` | `201` `LoggedSetResponse` | `401`, `404` nothing planned or exercise not in it, `422` invalid |
