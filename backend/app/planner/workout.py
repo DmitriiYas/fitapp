@@ -4,8 +4,11 @@ Which exercises, how many sets and how many reps come from `data/demo_workout.js
 of each exercise follows rules R7 and R8 of the planner specification, trimmed to the demo:
 
 - an exercise the user has never done starts at its catalogue start weight;
-- if every planned set of the last session reached the target reps, the weight goes up one step;
-- otherwise, or if any set of the last session felt too hard, the weight stays the same.
+- the working weight is the heaviest weight of the last session (rule R6);
+- if the planned number of sets reached the target reps at that weight, it goes up one step;
+- otherwise the working weight stays, so this rule never lowers the weight;
+- if any set of the last session felt too hard, the weight stays at the lightest set of that
+  session, the weight the user managed after lowering it (KAN-45).
 
 During a session, "too easy" or "too hard" on a set moves the next set one step up or down
 (`next_set_weight`, rule R8 of the specification).
@@ -159,14 +162,15 @@ def _next_weight(
     if not last_session:
         weight = exercise.start_weight_kg
         return weight, f'{weight:g} kg: first time, so it starts light.'
-    # The lightest set of the session is the weight the user actually managed throughout.
-    last_weight = min(logged_set.weight_kg for logged_set in last_session)
     planned = f'{template.sets} × {template.target_reps}'
     if any(logged_set.feedback is Feedback.TOO_HARD for logged_set in last_session):
-        return last_weight, f'{last_weight:g} kg again: a set felt too hard last time.'
-    if not _all_planned_sets_done(last_session, template):
-        return last_weight, f'{last_weight:g} kg again: finish all {planned} to go up.'
-    weight = round(last_weight + exercise.weight_step_kg, 2)
+        # The lightest set is the weight the user managed after lowering it.
+        managed = min(logged_set.weight_kg for logged_set in last_session)
+        return managed, f'{managed:g} kg again: a set felt too hard last time.'
+    working_weight = max(logged_set.weight_kg for logged_set in last_session)
+    if not _all_planned_sets_done_at(working_weight, last_session, template):
+        return working_weight, f'{working_weight:g} kg again: finish all {planned} to go up.'
+    weight = round(working_weight + exercise.weight_step_kg, 2)
     return weight, f'{weight:g} kg: you did all {planned} last time.'
 
 
@@ -178,6 +182,13 @@ def _last_session(history: Sequence[LoggedSet]) -> list[LoggedSet]:
     return [logged_set for logged_set in history if logged_set.performed_on == last_day]
 
 
-def _all_planned_sets_done(session: Sequence[LoggedSet], template: WorkoutTemplate) -> bool:
-    full_sets = sum(1 for logged_set in session if logged_set.reps >= template.target_reps)
+def _all_planned_sets_done_at(
+    weight_kg: float, session: Sequence[LoggedSet], template: WorkoutTemplate
+) -> bool:
+    """Whether the session has the planned number of sets at `weight_kg` with the target reps."""
+    full_sets = sum(
+        1
+        for logged_set in session
+        if logged_set.weight_kg == weight_kg and logged_set.reps >= template.target_reps
+    )
     return full_sets >= template.sets
