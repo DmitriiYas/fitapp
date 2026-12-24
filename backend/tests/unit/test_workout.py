@@ -99,10 +99,31 @@ def test_fewer_sets_than_planned_keeps_the_same_weight():
     assert planned.weight_kg == 40
 
 
-def test_mixed_weights_progress_from_the_lightest_set():
+def test_mixed_weights_keep_the_heaviest_weight_until_all_sets_are_done_at_it():
     log = [*leg_press_sets(45, [12]), *leg_press_sets(40, [12, 12])]
     planned = planned_leg_press(log)
-    assert planned.weight_kg == 40 + LEG_PRESS.weight_step_kg
+    assert planned.weight_kg == 45
+    assert 'again' in planned.explanation
+
+
+def test_one_heavy_set_then_lighter_ones_never_lowers_the_weight():
+    # KAN-101: this used to plan 45 kg ("you did all 3 × 12"), lower than last time's 50 kg.
+    log = [*leg_press_sets(50, [12]), *leg_press_sets(40, [12, 12])]
+    planned = planned_leg_press(log)
+    assert planned.weight_kg == 50
+    assert 'again' in planned.explanation
+
+
+def test_a_lighter_last_set_keeps_the_working_weight():
+    log = [*leg_press_sets(40, [12, 12]), *leg_press_sets(35, [12])]
+    planned = planned_leg_press(log)
+    assert planned.weight_kg == 40
+    assert 'again' in planned.explanation
+
+
+def test_more_full_sets_than_planned_also_go_up_one_step():
+    planned = planned_leg_press(leg_press_sets(45, [12, 12, 12, 12]))
+    assert planned.weight_kg == 45 + LEG_PRESS.weight_step_kg
 
 
 def test_only_the_most_recent_session_counts():
@@ -159,13 +180,24 @@ def test_a_too_hard_set_stops_progression_even_with_all_reps_done():
     assert 'too hard' in planned.explanation
 
 
-def test_too_easy_sets_still_progress_from_the_lightest_set():
+def test_a_weight_raised_by_too_easy_holds_until_all_sets_are_done_at_it():
     log = [
         LoggedSet('leg-press', 40, 12, MONDAY, Feedback.TOO_EASY),
         *leg_press_sets(45, [12, 12]),
     ]
     planned = planned_leg_press(log)
-    assert planned.weight_kg == 40 + LEG_PRESS.weight_step_kg
+    assert planned.weight_kg == 45
+    assert 'again' in planned.explanation
+
+
+def test_a_too_hard_set_keeps_the_lowered_weight():
+    log = [
+        LoggedSet('leg-press', 40, 12, MONDAY, Feedback.TOO_HARD),
+        *leg_press_sets(35, [12, 12]),
+    ]
+    planned = planned_leg_press(log)
+    assert planned.weight_kg == 35
+    assert 'too hard' in planned.explanation
 
 
 def test_a_too_hard_set_in_an_older_session_does_not_count():
