@@ -96,6 +96,7 @@ otherwise keep the weight. The weight never goes down through this rule.
 | 40 × 12, 40 × 12, 40 × 10 | 40 kg |
 | 40 × 12, 40 × 12, 35 × 12 | 40 kg (only 2 full sets at the working weight) |
 | 45 × 12, 45 × 12, 45 × 12, 45 × 12 | 50 kg |
+| 50 × 12, 40 × 12, 40 × 12 | 50 kg (only 1 full set at the working weight; never lower) |
 
 ## 7. Weekly volume
 
